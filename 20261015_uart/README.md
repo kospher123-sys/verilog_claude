@@ -35,6 +35,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW07_uart_loopback`](../homework/HW07_uart_loopback/) — UART_LOOPBACK 설계
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

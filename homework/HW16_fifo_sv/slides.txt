@@ -1,0 +1,272 @@
+--- slide 1 ---
+고근영_HW16_FIFO_SV검증
+DUT: fifo_sv
+언어: SystemVerilog
+도구: Vivado (xsim)
+이름 : 고근영
+날짜 : 2026-11-10
+
+--- slide 2 ---
+프로젝트 개요
+프로젝트 이름 :
+FIFO (4 x 8bit) SystemVerilog TB 검증
+시나리오 :
+리셋 · push · pop · 랜덤 200회
+판정 :
+pop 데이터, full, empty 신호를 기대값 큐와 비교해 PASS/FAIL
+DUT : fifo_sv
+구조
+register(4 x 8bit) + controll
+write
+push & ~full 일 때 posedge에 ram[wptr] ← push_data
+read
+pop_data = ram[rptr] (조합 출력)
+포인터
+2bit 순환, full·empty는 controll이 레지스터로 출력
+
+--- slide 3 ---
+DUT 동작
+{push, pop} 조합에 따라 포인터와 full · empty를 다음 클럭에 갱신. full이면 push를, empty면 pop을 막음
+rst
+리셋
+wptr = rptr = 0, full = 0, empty = 1
+10
+push만
+full이 아니면 wptr + 1, empty = 0
+다음 wptr == rptr 이면 full = 1
+01
+pop만
+empty가 아니면 rptr + 1, full = 0
+다음 rptr == wptr 이면 empty = 1
+11
+push & pop
+empty면 push만, full이면 pop만
+그 외에는 wptr · rptr 둘 다 + 1
+00
+입력 없음
+모든 값 유지
+controll 상태 갱신
+
+--- slide 4 ---
+TB 블록 다이어그램
+tb_fifo_sv (class 기반 검증 환경)
+driver는 posedge+1ns에 입력을 인가하고, monitor는 negedge에 입·출력을 샘플링. scoreboard는 기대값 큐(expected_fifo)로 pop 데이터와 full · empty를 판정
+generator
+push · pop · data 랜덤
+rst = 0
+driver
+@(posedge) #1 인가
+preset: rst 2clk
+DUT
+fifo_sv
+monitor
+@(negedge)
+입·출력 샘플
+scoreboard
+expected_fifo[$:3]
+pop · full · empty 판정
+gen2drv_mbox
+virtual interface
+virtual interface
+mon2scb_mbox
+gen_next_evt : scoreboard 판정이 끝나면 다음 transaction 생성
+
+--- slide 5 ---
+TB 설계 ->  generator · driver · monitor
+generator의 push · pop을 고정해 시나리오를 바꾸고, driver와 monitor는 반 클럭 차이로 인가 · 샘플링
+generator  초록 줄 = 시나리오별로 바꾸는 부분
+driver / monitor
+한 클럭 안의 순서
+posedge+ 1ns
+    driver가 입력 인가
+
+Negedgemonitor 가 값을 읽음
+다음 posedge
+DUT가 갱신
+
+--- slide 6 ---
+Scoreboard 설계 ->  pop · full · empty 판정
+입력 조합과 DUT의 full · empty 상태에 따라 분기하고, 기대값 큐(expected_fifo)와 비교해 판정
+push & pop
+push만
+pop만
+full = 1
+full 판정
+pop 판정
+full 판정
+pop 판정
+empty = 1
+empty 판정
+push 동작
+push 동작
+empty 판정
+그 외
+push동작
+pop 판정
+push 동작
+pop 판정
+판정 기준
+pop : expected_fifo.pop_front() === pop_data
+full : DUT full = 1일 때 expected_fifo.size() == 4
+empty : DUT empty = 1일 때 expected_fifo.size() == 0
+PUSH & POP
+PUSH
+POP
+조건
+
+--- slide 7 ---
+FIFO 시뮬레이션  시나리오 및 검증
+Index | 확인할 내용 | 확인할 항목 | 예상하는 결과
+1. | 리셋 동작 | rst, full, empty, 포인터 | rst 후 empty = 1, full = 0
+wptr = rptr = 0
+2. | push 동작 (50회) | push, full, wptr | 4번 push 후 full = 1
+이후 push 무시 → full pass
+3. | pop 동작 (50회) | pop, empty, rptr | 빈 FIFO에서 pop 무시
+empty 유지 → empty pass
+4. | 랜덤 동작 (200회) | pop_data, full, empty | pop 데이터 · full · empty
+모두 FAIL 0
+
+--- slide 8 ---
+시나리오 ① ->  리셋 동작
+rst = 1 구간에서 empty = 1, full = 0, wptr · rptr = 0으로 초기화되어 설계를 만족
+■ rst = 1 (0 ~ 15ns)     ■ full · empty · 포인터
+1. 0 ~ 15ns rst = 1
+driver.preset()이 2클럭 동안 인가
+2. empty = 1, full = 0
+빈 FIFO 상태로 시작
+3. w_wptr = 0, w_rptr = 0
+포인터 초기화
+4. ram = XX
+ram은 리셋 대상이 아님 (값 없음)
+
+--- slide 9 ---
+시나리오 ② ->  push 동작
+4번 push로 ram이 채워지면 full = 1이 되고, 이후 push는 무시되어 full pass 45회로 설계를 만족
+■ w_wptr 0 → 1 → 2 → 3 → 0     ■ full = 1 이후 push 무시
+35ns
+push 6d → wptr 1, empty 0
+45 · 55ns
+e2 · 4b 저장 → wptr 2 · 3
+65ns
+b7 저장 → wptr 0 = rptr, full 1
+75ns ~
+fd · e9 … push 무시, ram 유지
+45
+full pass
+4
+push count
+0
+FAIL
+total 50 = push 4 + full 45 + 1
+남는 1회는 driver 인가 전 push · pop = X 샘플
+
+--- slide 10 ---
+시나리오 ③ ->  pop 동작
+빈 FIFO에 pop을 넣어도 rptr가 움직이지 않고 empty = 1을 유지하여 empty pass 49회로 설계를 만족
+■ pop = 1 (26ns ~)     ■ empty = 1 유지     ■ 포인터 0 유지
+49
+empty pass
+0
+push count
+0
+FAIL
+total 50 = empty 49 + 1
+남는 1회는 driver 인가 전 X 샘플
+
+--- slide 11 ---
+시나리오 ③ ->  pop 동작 전체 구간
+0 ~ 500ns 동안 pop = 1이 계속 들어와도 empty · 포인터 · ram이 변하지 않음
+■ empty = 1 : 전 구간 유지
+
+--- slide 12 ---
+시나리오 ④ ->  랜덤 200회 결과
+랜덤 push · pop 200회에서 pop 데이터 87/87, full 8, empty 16 판정이 모두 PASS, FAIL 0
+87/87
+pop pass
+8
+full pass
+16
+empty pass
+0
+FAIL
+
+--- slide 13 ---
+시나리오 ④ ->  랜덤 파형 1 : full과 push & pop
+full 상태에서 push & pop이 들어오면 pop만 수행하고 full이 해제되어 설계를 만족
+■ full = 1     ■ push & pop 동시
+구간별 동작
+1. 295ns  push → full = 1
+    wptr 3 → 0 = rptr
+2. 305ns  push (full)
+    무시, 포인터 유지
+3. 325ns  push & pop + full
+    pop만 수행 → rptr + 1, full 0
+4. 335ns  push & pop
+    wptr · rptr 둘 다 + 1
+5. 345ns  push → full = 1
+6. 355ns  push & pop + full
+    다시 pop만 수행, full 0
+
+--- slide 14 ---
+시나리오 ④ ->  랜덤 파형 2 : empty와 push & pop
+pop으로 비면 empty = 1, empty 중 pop은 무시, push가 들어오면 해제되어 설계를 만족
+■ empty = 1     ■ push & pop 동시
+구간별 동작
+1. 465ns  pop → empty = 1
+    rptr + 1 = wptr
+2. 475ns  pop (empty)
+    무시 → empty pass
+3. 485ns  push → empty = 0
+4. 495ns  pop → empty = 1
+5. 525ns  push & pop
+    wptr · rptr 둘 다 + 1
+6. 535ns  pop → empty = 1
+    545ns pop은 무시
+
+--- slide 15 ---
+Index | 확인할 내용 | 확인할 항목 | 예상하는 결과 | PASS유무
+1. | 리셋 동작 | rst, full, empty, 포인터 | empty = 1, full = 0
+포인터 0 확인 | PASS
+(파형)
+2. | push 동작 (50회) | push, full, wptr | 4회 push 후 full
+full pass 45 | PASS
+3. | pop 동작 (50회) | pop, empty, rptr | 빈 FIFO pop 무시
+empty pass 49 | PASS
+4. | 랜덤 동작 (200회) | pop_data, full, empty | pop 87/87 · full 8
+empty 16 PASS | FAIL 0
+PASS
+시뮬레이션 결과
+
+--- slide 16 ---
+AI 검증 결과 ->  TB 코드 검토
+시뮬레이션은 모두 PASS지만, 현재 TB가 놓칠 수 있는 경우와 결과 수치에 영향을 준 부분
+1. full · empty를 1일 때만 검사
+문제  DUT가 full · empty를 내야 할 때 내지 않으면(예: 큐 4개인데 full = 0) 판정 없이 지나감
+해결  매 샘플마다 (size() == 4) === full, (size() == 0) === empty를 비교
+2. 리셋 동작은 판정하지 않음
+문제  rst = 1 샘플은 건너뛰고 generator는 rst = 0 고정 → 동작 중 리셋과 그때의 큐 초기화를 검증하지 않음
+해결  rst를 낮은 확률로 랜덤 생성하고, rst 시 expected_fifo.delete() 후 full = 0 · empty = 1 확인
+3. X 샘플이 total에 포함
+문제  driver가 처음 인가하기 전 push · pop = X인 샘플이 total에 1회 집계 (②·③의 50 = 49 + 1, 추정)
+해결  scoreboard에서 $isunknown(tr.push) || $isunknown(tr.pop)이면 건너뜀
+
+--- slide 17 ---
+최종 결론
+Index | 프로젝트 결과 | PASS유무
+1. | 리셋 · push · pop 단일 동작에서
+full · empty · 포인터가 설계대로 동작 | PASS
+2. | 랜덤 200회에서 pop 데이터 87/87,
+full 8 · empty 16 판정 모두 일치 | FAIL 0
+PASS
+정리
+시나리오 분리
+push · pop을 고정해 full · empty 경계 동작을 각각 집중 확인
+랜덤 검증
+push & pop 동시 입력과 full · empty 경계 전환까지 기대값 큐로 판정
+남은 과제
+full · empty 상시 비교와 리셋 랜덤화로 놓치는 경우 보완 (AI 검증 결과)
+
+--- slide 18 ---
+THANK YOU
+감사합니다
+

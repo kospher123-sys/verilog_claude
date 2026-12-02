@@ -34,6 +34,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW05_0101pattern_detect`](../homework/HW05_0101pattern_detect/) — 0101 Pattern Detect & BTN_DEBOUNCE 설계
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

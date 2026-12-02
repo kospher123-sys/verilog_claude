@@ -1,0 +1,21 @@
+# (원본 파일 stem, HW 폴더명, 제목, 관련 날짜 폴더, 매핑 확신도, 영상 포함)
+MAP = [
+ ("고근영_HW1_8bit_adder","HW01_8bit_adder","8-bit Adder 설계","20261001_adder","확실",False),
+ ("고근영_HW1_ADDER_FND","HW01_adder_fnd","8-bit Full Adder BCD 설계 및 FPGA 검증","20261002_adder_fnd","확실",False),
+ ("고근영_HW3_ADDER_FND","HW03_adder_fnd","8-bit Full Adder BCD 설계 및 FPGA 검증 (확장)","20261006_adder_fnd_counter","추정",False),
+ ("고근영_HW3_COUNTER (1)","HW03_counter","Counter 설계 및 FPGA 검증","20261007_counter_10000","추정",True),
+ ("고근영_HW5_FSM ","HW05_fsm","LED_FSM 설계 및 FPGA 검증","20261008_control","확실",False),
+ ("고근영_HW5_0101pattern_detect","HW05_0101pattern_detect","0101 Pattern Detect & BTN_DEBOUNCE 설계","20261012_scq_det_mealy","확실",False),
+ ("고근영_HW6_counter_10000_btn","HW06_counter_10000_btn","Counter10000_btn 설계","20261012_counter_fsm","확실",True),
+ ("고근영_STOP_WATCH_WATCH","HW_extra_stopwatch_watch","STOP WATCH · WATCH","20261014_stopwtch_watch","확실",True),
+ ("고근영_HW7_UART_LOOPBACK","HW07_uart_loopback","UART_LOOPBACK 설계","20261015_uart","확실",False),
+ ("고근영_HW8_FIFO","HW08_fifo","FIFO 검증","20261021_RAM","확실",False),
+ ("고근영_HW9_UART_LOOPBACK_FIFO","HW09_uart_loopback_fifo","FIFO + UART_LOOPBACK 설계 및 검증","20261027_UART_FIFO_ASCII","추정",False),
+ ("고근영_HW10_UART_FIFO_ASCII","HW10_uart_fifo_ascii","UART_FIFO_ASCII 설계 및 검증","20261027_UART_FIFO_ASCII","확실",False),
+ ("고근영_HW12_Fork-Join","HW12_fork_join","Fork-Join 사용예시","20261103_adder_sv","확실",False),
+ ("고근영_HW11_environment_mailbox_QA추가","HW11_environment_mailbox","generator · interface · transaction · mailbox · environment 사용예시","20261105_register8_sv","추정",False),
+ ("고근영_HW14_counter 256","HW14_counter_256","COUNTER_256 (3-MODE) SystemVerilog TB 설계 및 검증","20261106_counter_sv","확실",False),
+ ("고근영_HW15_RAM_SV검증","HW15_ram_sv","RAM TB 버전 1 vs 버전 2 — Scoreboard 기대값 비교 방식","20261109_sram_sv","확실",False),
+ ("고근영_HW16_FIFO_SV검증","HW16_fifo_sv","FIFO SystemVerilog 검증","20261110_fifo_sv","확실",False),
+ ("UART_LOOPBACK_FIFO_UVM검증_고근영","HW_extra_uart_fifo_uvm","UART_LOOPBACK_FIFO UVM 기반 검증 (VCS)","20261125_uvm","추정",False),
+]

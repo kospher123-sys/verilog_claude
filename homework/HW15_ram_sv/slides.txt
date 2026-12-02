@@ -1,0 +1,179 @@
+--- slide 1 ---
+RAM TB 버전 1 vs 버전 2
+Scoreboard 기대값 비교 방식
+DUT: ram_ip_sv
+언어: SystemVerilog
+도구: Vivado (xsim)
+이름 : 고근영
+날짜 : 2026-11-09
+
+--- slide 2 ---
+프로젝트 개요
+비교 대상 :
+같은 RAM DUT를 검증하는 TB 버전 1 / 버전 2
+차이점 :
+버전 2는 gen2scb_mbox를 추가해 scoreboard가 generator의 transaction을 직접 받음
+목적 :
+코드 차이가 판정 동작과 오류 검출에 어떤 차이를 만드는지 확인
+DUT : ram_ip_sv
+we = 1
+posedge에 ram[addr] ← wdata
+rdata
+ram[addr] 조합 출력
+메모리
+64 x 8bit, 초기화 없음
+TB
+랜덤 transaction 200회
+
+--- slide 3 ---
+TB 블록 다이어그램
+버전 1 vs 버전 2
+두 버전 모두 gen → drv → DUT → mon → scb 흐름은 같고, 버전 2만 generator → scoreboard 경로(gen2scb_mbox)가 추가됨
+버전 1
+generator
+randomize()
+driver
+@(negedge) 인가
+DUT
+ram_ip_sv
+monitor
+@(posedge) #1 샘플
+scoreboard
+기대값 = monitor 값
+gen2drv_mbox
+mon2scb_mbox
+버전 2
+generator
+randomize()
+driver
+@(negedge) 인가
+DUT
+ram_ip_sv
+monitor
+@(posedge) #1 샘플
+scoreboard
+기대값 = generator 값
+gen2scb_mbox : generator가 만든 같은 transaction을 scoreboard에도 전달
+
+--- slide 4 ---
+코드 차이 ① ->  generator
+버전 2의 generator는 같은 transaction 객체를 gen2drv_mbox와 gen2scb_mbox 두 곳에 put
+버전 1  generator 기준
+버전 2  generator 기준 (gen2scb_mbox)
+mailbox 1개
+driver에만 전달 → scoreboard는 generator 값을 모름
+초록 줄 = 추가된 코드
+put(tr)을 두 번 → driver와 scoreboard가 같은 핸들(같은 객체)을 받음
+
+--- slide 5 ---
+코드 차이 ② ->  environment · scoreboard 연결
+버전 2는 gen2scb_mbox를 new로 만들고 generator와 scoreboard 생성자에 같이 넘겨 연결
+버전 1  enviroment 기준
+버전 2  enviroment 기준
+mailbox 수
+2개 → 3개
+버전 1: gen2drv, mon2scb
+버전 2: gen2drv, mon2scb, gen2scb
+scoreboard 입력
+tr → tr_mon, tr_gen
+관측값(monitor)과 기대 입력(generator)을
+별도 핸들로 받음
+연결 방식
+생성자 인자 추가
+environment에서 같은 mailbox 객체를
+gen·scb에 넘겨 공유
+
+--- slide 6 ---
+코드 차이 ③ ->  write 판정
+버전 1은 monitor가 본 wdata를, 버전 2는 generator가 만든 wdata를 기대값으로 저장하고 rdata와 비교
+버전 1  scoreboad 기준
+버전 2  scoreboad 기준
+기대값
+tr.wdata (monitor)
+expected_buf
+[tr.addr]에 저장
+=== tr.rdata
+monitor 값끼리 비교
+기대값
+tr_gen.wdata
+expected_buf
+[tr_gen.addr]에 저장
+=== tr_mon.rdata
+generator vs monitor
+버전 1은 기대값과 실제값이 모두 같은 interface 관측값에서 나오고, 버전 2는 기대값이 DUT 경로(driver → interface) 밖에서 들어옴
+
+--- slide 7 ---
+코드 차이 ④ ->  read 판정
+read 비교식은 둘 다 expected_buf[addr] === rdata 구조지만, expected_buf에 무엇이 들어있는지가 다름
+버전 1  기준
+버전 2 기준
+버전 1
+expected_buf = 이전 write 때 monitor가 본 wdata
+→ DUT에 실제로 들어간 값을 기억했다가 다시 읽어 비교
+버전 2
+expected_buf = 이전 write 때 generator가 만든 wdata
+→ 원래 쓰려고 했던 값을 기억했다가 다시 읽어 비교
+그래서 write 경로에 오류가 있으면 버전 1은 read도 같이 PASS, 버전 2는 read에서도 FAIL이 남 (오류 주입 실험 참고)
+
+--- slide 8 ---
+시뮬레이션 결과 ->  정상 동작 report 비교
+정상 동작에서는 두 버전 모두 200회 중 read 115 · write 85 전부 PASS로 결과가 같음
+버전 1
+버전 2
+200
+전체 판정 (두 버전 동일)
+0
+FAIL (두 버전 동일)
+달라진 건 라벨뿐: pass/fail → read pass/read fail
+→ 정상 동작에서는 기대값을 어디서 가져오든 값이 같아서 차이가 드러나지 않음. 차이를 보려면 오류를 넣어 봐야 함
+
+--- slide 9 ---
+오류 주입 실험 ->  driver 인가값에 오류를 넣었을 때 (ram_vif.wdata = tr.wdata + 1)
+같은 오류에 버전 1은 200회 전부 PASS로 놓치고, 버전 2는 write 85건 전부와 read 48건을 FAIL로 검출
+버전 1  오류 미검출
+버전 2  오류 검출
+왜 PASS?
+monitor가 본 값(이미 틀린 값)을 기대값으로 저장
+DUT도 같은 틀린 값을 저장
+→ 틀린 값끼리 비교해서 일치
+write 85 FAIL
+generator wdata ≠ DUT rdata
+read 48 FAIL
+write된 주소를 읽으면 불일치
+read 67 PASS (추정)
+write 안 된 주소라 x === x
+해석 write 85건이 전부 FAIL인 건 driver가 wdata를 다르게 인가한 경우와 일치함. 버전 1은 DUT 입력을 그대로 정답으로 삼아 driver·interface 쪽 오류를 원리적으로 볼 수 없음
+
+--- slide 10 ---
+버전 1 vs 버전 2 비교 요약
+Index | 비교 항목 | 버전 1 | 버전 2
+1. | mailbox 구성 | gen2drv, mon2scb
+(2개) | gen2drv, mon2scb,
++ gen2scb (3개)
+2. | 기대값 출처 | monitor 관측값 (tr) | generator 생성값 (tr_gen)
+실제값은 monitor (tr_mon)
+3. | 정상 동작 결과 | 200회 전부 PASS | 200회 전부 PASS
+4. | driver 오류 주입 | 200회 전부 PASS
+(오류 미검출) | write 85 · read 48 FAIL
+(오류 검출)
+
+--- slide 11 ---
+최종 결론
+Index | 프로젝트 결과 | 결과
+1. | 정상 동작에서 두 버전의 판정 결과는 동일
+read 115 · write 85 전부 PASS | 동일
+2. | driver 오류 주입 시 버전 2만 오류를 검출
+버전 1은 200회 전부 PASS | 버전 2
+검출
+정리
+코드 차이
+gen2scb_mbox 하나를 추가해 scoreboard가 generator transaction을 직접 받음
+동작 차이
+기대값 출처가 monitor → generator로 바뀌어, 기대값이 DUT 입력 경로와 분리됨
+검증 범위
+버전 1은 DUT 저장·읽기만 확인, 버전 2는 driver·interface 경로까지 확인
+
+--- slide 12 ---
+THANK YOU
+감사합니다
+

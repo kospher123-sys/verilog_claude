@@ -1,0 +1,34 @@
+--- slide 1 ---
+Fork-Join 사용예시
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-11-03
+
+--- slide 2 ---
+관련 기술(related technical) : 코드 설명
+지금 가지고있는 값을 출력 (debug 용)
+*1000 = 1ns
+이후 randomize()함수를 사용할때 대상이 되도록 키워드를 설정
+Fork-join 선언
+Fork-join 내부에서는 병렬처리 됨으로 1ns에 fork-join에 진입하면,+10ns인 11ns에 A_thread()동작,+15ns인 16ns에 C_thread()동작,+20ns인 21ns에 B_thread()동작,세가지 동작이 모두 수행된 21ns에서 10ns 지연된 31nsdp end-fork 출력
+
+--- slide 3 ---
+관련 기술(related technical) : 코드 설명
+지금 가지고있는 값을 출력 (debug 용)
+비트 넘버 카운트
+이후 randomize()함수를 사용할때 대상이 되도록 키워드를 설정
+Fork-join_any 선언
+1ns에 fork-join에 진입하면,+10ns인 11ns에 A_thread()동작,+15ns인 16ns에 C_thread()동작,+20ns인 21ns에 B_thread()동작,
+가장먼저 동작이 끝난 A_thread()동작 시점에 fork를 빠져나온후 10ns 지연된 21ns에 end-fork 출력
+
+--- slide 4 ---
+관련 기술(related technical) : 코드 설명
+지금 가지고있는 값을 출력 (debug 용)
+비트 넘버 카운트
+이후 randomize()함수를 사용할때 대상이 되도록 키워드를 설정
+Fork-join_none 선언
+1ns에 fork-join에 진입하면,+10ns인 11ns에 A_thread()동작,+15ns인 16ns에 C_thread()동작,+20ns인 21ns에 B_thread()동작,
+가장먼저 동작이 시작한 A_thread()동작 시점에 fork를 빠져나온후 10ns 지연된 11ns에 end-fork 출력
+

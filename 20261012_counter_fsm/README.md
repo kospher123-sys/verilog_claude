@@ -36,6 +36,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW06_counter_10000_btn`](../homework/HW06_counter_10000_btn/) — Counter10000_btn 설계
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

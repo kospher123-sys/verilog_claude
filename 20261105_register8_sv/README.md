@@ -35,6 +35,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW11_environment_mailbox`](../homework/HW11_environment_mailbox/) — generator · interface · transaction · mailbox · environment 사용예시  (매핑 추정)
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

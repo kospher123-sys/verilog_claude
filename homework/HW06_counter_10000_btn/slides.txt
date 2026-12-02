@@ -1,0 +1,136 @@
+--- slide 1 ---
+Counter10000_btn 
+ 설계
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+SECTION 01
+프로젝트 개요
+입력 범위
+입력버튼 : 4개
+사용 개발 환경
+Verilog / Vivado
+타겟 하드웨어
+Basys3 FPGA
+프로젝트 이름 : Counter10000_btn
+입/출력 : 버튼 4개 / BCD 
+목적 :
+버튼을 통해서 카운터의 동작을 바꾸는 기능을 구현
+출력 범위
+BCD : 0000~9999
+입력 버튼
+BCD
+
+--- slide 3 ---
+SECTION 02
+상세 블록 다이어그램
+Counter_10000_btn
+
+--- slide 4 ---
+SECTION 02
+상세 블록 다이어그램
+상태 전이도
+MODE, CLEAR 상태에 진입하면 추가 입력이 없어도 1클럭이 지난 후 원래 상태로 복귀함
+
+--- slide 5 ---
+SECTION 03
+관련 기술(related technical) : Btn_debounce
+주파수를 낮추기 위한 카운터
+FIPO에 clk 대신 clk_1mhz입력
+
+--- slide 6 ---
+SECTION 03
+관련 기술(related technical)
+이전 mode 값을 저장하기 위해 mode_reg, mode_next 변수를 생성
+Next_state_CL에서 버튼 입력에 따라 mode_next 값을 저장함
+Serial_register_SL에서 전달받은 mode_next값을 mode_reg값에 저장함
+Output_CL에서 mode_reg 값을 mode 변수로 출력함
+Controll_unit_FSM 추가사항
+
+--- slide 7 ---
+SECTION 04
+시뮬레이션  시나리오 및 검증
+Btn_debounce에 1Mhz의 주파수가 입력되는지 확인
+버튼 입력에 따라서 상태가 바뀌고, 바뀐 상태에 맞는 값이 출력되는지 확인
+상승 동작
+하강 동작
+멈춤
+Clear
+
+--- slide 8 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+Btn_debounce에 1Mhz의 주파수가 입력되는지 확인
+1000ns
+1000ns
+
+--- slide 9 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+Btn_debounce에 1Mhz의 주파수가 입력되는지 확인
+btnR
+O_btn
+Run_stop
+
+--- slide 10 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+2.   버튼 입력에 따라서 상태가 바뀌고, 바뀐 상태에 맞는 값이 출력되는지 확인 (전체 동작)
+btnR
+O_btn
+Run_stop
+btnU
+btnL
+btnR
+RUN
+Run_stop = 1
+RUN
+mode = 1(감소)
+RUN
+clear = 1
+
+--- slide 11 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+2.   버튼 입력에 따라서 상태가 바뀌고, 바뀐 상태에 맞는 값이 출력되는지 확인 (전체 동작)
+O_btn
+Run_stop
+btnR
+btnU
+btnL
+btnR
+RUN
+Run_stop = 1
+RUN
+mode = 1 (감소)
+RUN
+clear = 1
+
+--- slide 12 ---
+SECTION 08
+Basys3 FPGA 보드 실습 검증
+증가동작 -> 감소동작 -> 멈춤 -> CLEAR -> 감소동작순서로 실습 진행
+
+--- slide 13 ---
+SECTION 07
+결론 및 설계 고찰
+FSM, btn_debounce 를 만진 카운터와 결합해 4가지 동작을 확인
+Mode를 통해 증가, 감소 동작을 구현함
+버튼과 카운터 동작을 성공적으로 연결함
+
+--- slide 14 ---
+SECTION 08
+[강점] STRENGTHS
+[한계] LIMITATIONS
+AI 검증 결과 및 차세대 개선안
+현재 설계는 모듈 분리, FSM 구성, 카운터의 증가·감소 처리 측면에서 기본 구조가 잘 잡혀 있음
+Btn_debounce의 디바운드 시간이 약 8µs 정도라 노이즈제거에는 짧을 수 있음
+
+--- slide 15 ---
+THANK YOU
+감사합니다
+

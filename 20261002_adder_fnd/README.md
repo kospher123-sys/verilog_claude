@@ -34,6 +34,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW01_adder_fnd`](../homework/HW01_adder_fnd/) — 8-bit Full Adder BCD 설계 및 FPGA 검증
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

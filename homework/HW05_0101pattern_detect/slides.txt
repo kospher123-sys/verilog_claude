@@ -1,0 +1,116 @@
+--- slide 1 ---
+0101 PATTERN DETECT & BTN_DEBOUNCE
+ 설계
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+SECTION 01
+프로젝트1 개요
+입력 범위
+입력버튼 : 0~1
+사용 개발 환경
+Verilog / Vivado
+타겟 하드웨어
+Basys3 FPGA
+프로젝트 이름 : BTN_DEBOUNCE
+입/출력 : I_btn 버튼 1개 / o_btn 
+목적 :
+불리버튼의 입력을 debounce 구조를 이용해 처리
+출력 범위
+O_btn :0~1
+가운데 버튼
+조작 입력 스위치
+
+--- slide 3 ---
+SECTION 02
+상세 블록 다이어그램
+BTN_DEBOUNCE
+
+--- slide 4 ---
+SECTION 03
+관련 기술(related technical)
+Shift_register
+
+--- slide 5 ---
+SECTION 03
+관련 기술(related technical) :
+입력을 shift register에 전달
+8bit-Shift register에서 출력된 각비트를 and게이트에 통과시키고 그값을 1클럭 지연시킨 값과 XOR연산을 해 tick 신호를 만듦
+BTN_DEBOUNCE
+
+--- slide 6 ---
+SECTION 04
+시뮬레이션 1 시나리오 및 검증
+노이즈 신호를 제거하고 입력에 상승엣지에서 tick 신호가 발생하는지확인
+
+--- slide 7 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+노이즈 신호를 제거하고 입력에 상승엣지에서 tick 신호가 발생하는지확인
+100ms
+
+--- slide 8 ---
+SECTION 01
+프로젝트2 개요
+입력 범위
+스위치 : 0~1
+사용 개발 환경
+Verilog / Vivado
+타겟 하드웨어
+Basys3 FPGA
+프로젝트 이름 : 0101 PATTERN DETECT 
+입/출력 : 스위치  / dout_bit_me
+목적 :
+FSM을 이용해 0101입력을 탐지 하는 모듈을 밀러방식, 모어 방식으로 설계
+출력 범위
+dout_bit_me : 0~1
+가운데 버튼
+조작 입력 스위치
+0011001011001
+
+--- slide 9 ---
+SECTION 02
+상세 블록 다이어그램
+상태 전이도 1 : Mealy
+
+--- slide 10 ---
+SECTION 02
+상세 블록 다이어그램
+상태 전이도 2 : Moore
+
+--- slide 11 ---
+SECTION 03
+관련 기술(related technical)
+Mealy 와 MOORE
+
+--- slide 12 ---
+SECTION 04
+시뮬레이션 2 시나리오 및 검증 : COUNTER_FSM
+
+--- slide 13 ---
+SECTION 05
+시뮬레이션 2 결과 waveform 분석
+0101패턴의 신호가 입력 됐을때, moore방식과 mealy 방식의 출력을 확인
+0101 패턴 입력
+다음상태
+
+--- slide 14 ---
+SECTION 05
+시뮬레이션 2 결과 waveform 분석
+0101패턴의 신호가 입력 됐을때, moore방식과 mealy 방식의 출력을 확인
+
+--- slide 15 ---
+SECTION 07
+결론 및 설계 고찰
+FSM을 활용한 기능 구현 &debounce 구현
+FSM을 활용해 입력신호에 패턴을 찾는 기능을 구현함
+버튼이 갖는 물리적 노이즈를 해결 하기위한 debounce를 구현함
+
+--- slide 16 ---
+THANK YOU
+감사합니다
+

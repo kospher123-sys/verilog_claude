@@ -1,0 +1,168 @@
+--- slide 1 ---
+UART_LOOPBACK 
+ 설계
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+SECTION 01
+프로젝트 개요
+프로젝트 이름 : UART_LOOPBACK
+입/출력 : RX / TX 핀
+목적 :
+보드의 rx,tx 핀을 활용해 컴퓨터와 통신하는 loopback 구조를 구현
+TX, RX
+통신 프로그램
+Comport master
+
+--- slide 3 ---
+SECTION 02
+상세 블록 다이어그램
+UART_LOOPBACK
+RX로 들어온 값이 모듈 내부의 UART_RX, UART_TX를 차례로 통과하며 동일한 값이 TX로 출력됨
+
+--- slide 4 ---
+SECTION 03
+관련 기술(related technical) : UART통신 규격
+비트레이트 9600, start 비트 = 0, STOP 비트 = 1​
+
+--- slide 5 ---
+SECTION 03
+관련 기술(related technical) : 비트레이트
+각 신호들은 비트레이트
+비트레이트는 보드 타임의 역수
+
+--- slide 6 ---
+SECTION 03
+관련 기술(related technical) : 보드타임 분주
+기존엔 보드의 100Mhz를 주기로 값을 읽어옴 -> 메타스테이블이 발생할 확률이 높음
+그보다 주기가 길고, 보드 타임을 계산하기 쉬운 틱신호를 활용해 메타스테이블 발생확률을 낮춤
+보드 타임 - 한 비트를 보내는 시간
+한 보드 타임에 16번 틱이 발생하도록 분주함
+
+--- slide 7 ---
+SECTION 03
+관련 기술(related technical) : RX값을 읽어오는 타이밍
+값이 바뀌는 트랜지션 구간에 값을 읽으면 메타스테이블이 발생하기 때문에, 보드타임의 중간에서 값을 읽음
+보드 타임 - 한 비트를 보내는 시간
+1+0.5 보드 타임
+보드 타임 - 한 비트를 보내는 시간
+
+--- slide 8 ---
+UART_TX 상태 전이도
+IDLE : 평시 상태
+START : 데이터 전송 준비
+DATA : 데이터 0~7비트 전송
+STOP : 데이터 전송 종료
+SECTION 03
+관련 기술(related technical)
+
+--- slide 9 ---
+UART_RX 상태 전이도
+IDLE : 평시 상태
+START : 데이터 수신 준비
+DATA : 데이터 0~7비트 수신
+STOP : 데이터 수신 종료
+SECTION 03
+관련 기술(related technical)
+
+--- slide 10 ---
+SECTION 03
+관련 기술(related technical) : UART_TX
+B_tick을 16번 카운트 하여 보드 타임에 맞춰 동작
+Bit_count_reg를 통해 8개의 비트를 순서대로 송신
+DATA 상태의 동작
+보드타임을 위해 분주된 틱신호
+TX모듈이 지금 송신주임을 나타내는 신호
+
+--- slide 11 ---
+SECTION 03
+관련 기술(related technical) : UART_RX
+B_tick을 16번 카운트 하여 보드 타임에 맞춰 동작
+Rx입력 값을 data변수에 1비트씩 총 8비트 저장
+DATA 상태의 동작
+TX모듈이 지금 송신주임을 나타내는 신호
+
+--- slide 12 ---
+SECTION 04
+시뮬레이션  시나리오 및 검증
+Index | 확인할 내용 | 예상하는 결과
+1. | 보드타임이 제대로 적용되는지 확인 | Tx,rx모듈에서 분주기의 틱신호를 16번 카운트했을때 0.10416ms
+2. | TX모듈에서 tx_start, tx_busy 신호의 동작 확인 | Tx_start 신호가 들어오면 START상태로 넘어감
+IDLE상태를 제외하고 tx_busy =1 출력
+3. | TX모듈에서 data상태의 동작 확인 | Data_Reg의 값을 1보드타임이 지날때 마다 하나씩 tx 포트로 출력
+4. | RX모듈에서 data상태의 동작 확인 | 1보드타임이 지날때 마다 rx입력값을 가져와 data_reg에 저장
+
+--- slide 13 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  1. 보드타임이 제대로 적용되는지 확인
+104.16µs = 0.10416ms
+1000ns
+
+--- slide 14 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  1. 보드타임이 제대로 적용되는지 확인
+104.16µs = 0.10416ms
+1000ns
+
+--- slide 15 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  2. TX모듈에서 tx_start, tx_busy 신호의 동작 확인
+104.16µs = 0.10416ms
+START
+IDLE
+TX_start
+TX_busy = 1
+
+--- slide 16 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  2. TX모듈에서 tx_start, tx_busy 신호의 동작 확인
+START, DATA, STOP
+IDLE
+TX_busy = 1
+
+--- slide 17 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  3. TX모듈에서 data상태의 동작 확인
+0
+0
+0
+1
+0
+0
+1
+0
+1
+0
+
+--- slide 18 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  4. RX모듈에서 data상태의 동작 확인
+0
+0
+1
+0
+0
+1
+0
+0
+
+--- slide 19 ---
+SECTION 07
+결론
+UART통신 규약을 만족하는 TX,RX 모듈을 만들고, loopback구조로 결합에 성공함
+결론
+Index | 확인할 내용 | 예상하는 결과 | PASS유무
+1. | 보드타임이 제대로 적용되는지 확인 | Tx,rx모듈에서 분주기의 틱신호를 16번 카운트했을때 0.10416ms | PASS
+2. | TX모듈에서 tx_start, tx_busy 신호의 동작 확인 | Tx_start 신호가 들어오면 START상태로 넘어감
+IDLE상태를 제외하고 tx_busy =1 출력 | PASS
+3. | TX모듈에서 data상태의 동작 확인 | Data_Reg의 값을 1보드타임이 지날때 마다 하나씩 tx 포트로 출력 | PASS
+4. | RX모듈에서 data상태의 동작 확인 | 1보드타임이 지날때 마다 rx입력값을 가져와 data_reg에 저장 | PASS
+
+--- slide 20 ---
+THANK YOU
+감사합니다
+

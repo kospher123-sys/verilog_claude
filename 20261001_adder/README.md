@@ -30,6 +30,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW01_8bit_adder`](../homework/HW01_8bit_adder/) — 8-bit Adder 설계
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

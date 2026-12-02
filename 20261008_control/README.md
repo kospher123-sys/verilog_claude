@@ -33,6 +33,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW05_fsm`](../homework/HW05_fsm/) — LED_FSM 설계 및 FPGA 검증
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

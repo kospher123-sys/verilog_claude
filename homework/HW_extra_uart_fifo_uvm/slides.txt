@@ -1,0 +1,477 @@
+--- slide 1 ---
+UART_LOOPBACK_FIFO
+UVM 기반 검증 (VCS)
+서버: Linux VCS 환경
+언어: SystemVerilog / UVM 1.2
+도구: Synopsys VCS · Verdi
+이름 : 고근영
+날짜 : 2026-11-27
+
+--- slide 2 ---
+프로젝트 개요
+UART 루프백(FIFO 포함) DUT를 UVM 환경에서 랜덤 자극 + 자동 비교로 검증
+프로젝트
+UART_LOOPBACK_FIFO UVM 검증
+DUT
+uart_loopback_fifo
+RX → FIFO(4) → FIFO(4) → TX
+검증 환경
+SystemVerilog + UVM 1.2
+시뮬레이터
+Synopsys VCS W-2024.09 / Verdi
+자극
+랜덤 8bit 데이터 × baud 3종
+(FASTER / NORMAL / SLOWER)
+판정
+Scoreboard 자동 비교
+SVA (리셋 assertion 5종)
+Coverage (send_data × kind)
+발표 구성
+1
+시뮬레이션 구성
+DUT · UVM 계층 · TB 컴포넌트 코드 (seq / drv / mon / scb / cov)
+2
+타이밍
+seq · drv · mon · scb 호출 순서 · 실제 시각 · 시작/종료
+3
+검증 요소 · 시나리오
+큐 Scoreboard RX/TX · SVA · stop bit · 시나리오 4종
+4
+커버리지
+send_data × kind cross · 구멍 분석
+5
+로그 분석
+UVM Report · FAIL 패턴 추출
+6
+트러블 슈팅
+TB 코드 수정 · FASTER FAIL 원인 → uart_rx 수정 (v3)
+
+--- slide 3 ---
+DUT 블록 다이어그램  ->  uart_loopback_fifo
+RX로 들어온 바이트가 FIFO 두 단을 거쳐 TX로 그대로 다시 나가는 루프백 구조
+uart_loopback_fifo (DUT)
+uart_rx
+16x oversample
+rx_done 1clk
+U_FIFO_RX
+DEPTH 4
+push = rx_done
+U_FIFO_TX
+DEPTH 4
+push = w_xfer
+uart_tx
+tx_start = tx_req
+tx_busy
+rx
+tx
+baud_tick_gen : 651 clk 마다 b_tick (6.51us = 1/16 bit)
+관측 포트 → UVM monitor : rx_done · rx_data · tx_busy · rx_fifo_full/empty · tx_fifo_full/empty
+
+--- slide 4 ---
+시뮬레이션 구성  ->  UVM 테스트벤치 구조
+드라이버가 기대값을 먼저 보내고, 모니터가 RX/TX 두 경로를 따로 수집해 Scoreboard가 큐로 비교
+env
+agt_in
+sqr
+drv
+uart_sender
+kind별 bit폭
+mon_out
+fork: RX / TX
+scb
+cov
+seq_item
+in_port (기대값)
+in_port → cov
+out_port_rxout_port_tx
+uart_interface (vif)
+DUT
+uart_loopback_fifo
+print_topology (sim.log)
+
+--- slide 5 ---
+TB 컴포넌트 ①  ->  시퀀스 아이템 : uart_seq_item
+한 프레임을 표현하는 트랜잭션 : 자극(rand) 3개 + DUT 출력을 담는 관측 멤버, 제약은 interval 범위
+1
+kind_e · BAUD 파라미터
+baud 종류 3가지, FASTER -5% / NORMAL / SLOWER +5%
+2
+rand 멤버 = 자극
+randomize() 마다 send_data(0~255), interval, kind 를 새로 뽑음
+3
+관측 멤버 (rand 아님)
+monitor 가 rx_data, recieve_data, FIFO 상태를채워서 scoreboard 로 보냄
+
+--- slide 6 ---
+TB 컴포넌트 ②  ->  시퀀스 : uart_rx_sequence
+body() 에서 run_count 번 item 을 만들고 랜덤화해서, 시퀀서를 거쳐 드라이버에 1개씩 넘김
+1
+run_count
+기본 3, make sim RUN=5000 이면
+test 가 +RUN_COUNT plusarg 로 덮어씀
+2
+create
+반복마다 factory 로 새 item 객체 생성
+3
+start_item → randomize → finish_item
+랜덤으로 작극값들을 생성
+
+--- slide 7 ---
+TB 컴포넌트 ③  ->  드라이버 : uart_rx_driver
+가상 인터페이스(vif)로 DUT 의 rx 핀을 직접 구동하고, 송신 전에 같은 item 을 scb / cov 로 먼저 보냄
+1
+vif + port 선언
+Virtual 인터페이스 선언과 객체 생성 / analysis 포트 생성 ( drv -> scb)
+2
+리셋
+rst=1, rx=1(idle) 로 2 negedge 유지 후 해제 (0 ~ 20 ns)
+3
+get_next_item → in_port.write
+item을 받으면 송신 전에 기대값 전달
+4
+uart_sender
+start 0 → D0~D7 (LSB 먼저) → stop 1 kind 에 따라 bit 폭 #(BAUD_xxx) 만큼 유지
+5
+interval → item_done
+interval × 10ns 쉬고 item_done() → 시퀀스가 다음 item 생성
+
+--- slide 8 ---
+TB 컴포넌트 ④  ->  모니터 : uart_rx_monitor_out
+fork 로 forever 스레드 2개를 동시에 돌려 RX 결과와 TX 프레임을 따로 수집 → 이후 scoreboard 로 write
+1
+선언부
+Virtual 인터페이스, analysis port 2개 를 선언
+2
+RX 스레드
+Rx_done 신호가 발생하면 인터페이스를 읽어 데이터를 write함
+3
+TX 스레드
+Tx신호가 0이되면 tx로부터 신호를 보으고 recieve_data로 저장해 write함
+4
+uart_reciever : 비트 중앙 샘플
+0.5 bit 기다린 뒤 1 bit 마다 샘플
+→ 1.5 ~ 8.5 bit 지점 8회 (LSB 먼저)
+5
+stop bit 검사
+9.5 bit 지점에서 tx 가 1 이 아니면 UVM_ERROR
+(프레임 형식 오류)
+
+--- slide 9 ---
+TB 컴포넌트 ⑤  ->  스코어보드 : uart_rx_scoreboard
+write 함수 3개로 기대값과 RX / TX 결과를 받고, 경로별 기대값 큐에서 순서대로 꺼내 비교
+1
+선언
+analysis port 3개가 write_in / write_out_rx /write_out_tx 를 선언
+2
+기대값 큐 선언
+RX 는 FIFO 앞, TX 는 FIFO 뒤에서 나와 지연이 다름 동시에 비교가 어려워 큐로 관리
+→ 큐를 따로 두고 각자 pop
+3
+write_in → 비교값 저장
+driver 가 보낸 send_data 를 두 큐에 push + 큐 최대 크기(max_in_flight) 기록
+4
+write_out_rx → rx_data를 비교값과 비교후 판단
+빈 큐면 "기대값 없는 출력" 에러 아니면 pop_front 값과 rx_data 비교
+5
+write_out_tx → recieve_data를 비교값과 비교후 판단
+TX 값 비교 + kind 큐로 실패를 FASTER / NORMAL / SLOWER 별 집계
+
+--- slide 10 ---
+TB 컴포넌트 ⑥  ->  커버리지 : uart_coverage
+driver 의 in_port 를 구독해서 보낸 item 마다 sample() → 어떤 자극을 줬는지 bin 으로 기록
+1
+cp_send_data
+bins [] = {[0:255]} → 값마다 bin 1개 = 256 bins
+2
+cp_mode
+FASTER / NORMAL / SLOWER = 3 bins
+3
+cross
+256 × 3 = 768 bins → 모든 값이 모든 baud 로 나왔는지
+4
+new / write → sample()
+covergroup 은 생성자에서 new write() 에서 item 을 받아 sample()
+
+--- slide 11 ---
+타이밍 ①  ->  TB 컴포넌트 호출 순서 (1 트랜잭션)
+item 전달 · 기대값 등록 · 송신 시작은 같은 30ns, RX 비교는 약 0.99ms 뒤, TX 비교는 약 1.98ms 뒤
+
+--- slide 12 ---
+검증 요소  ->  무엇을, 어디서, 어떻게 판정하나
+데이터는 Scoreboard 큐로, 리셋 동작은 SVA 로, 자극 다양성은 Coverage 로 각각 판정
+# | 검증 항목 | 구현 위치 | 방법 | 판정 / 출력
+1 | RX 수신 데이터 | mon_out (thread 1) → scb.write_out_rx | posedge rx_done 의 rx_data 와 exp_rx_q.pop_front() 비교 | RX PASS / UVM_ERROR
+2 | TX 루프백 데이터 | mon_out (thread 2) → scb.write_out_tx | tx 하강 후 비트 중앙 8회 샘플값 과  exp_tx_q 비교 | TX PASS / UVM_ERROR (kind 별 집계)
+3 | TX stop bit 검사 | mon_out.uart_reciever | tx 하강 후 stop bit 중앙에서 tx == 1 확인 | UVM_ERROR "TX stop bit error"
+4 | 출력 순서 · 누락 · 중복 | scb 큐 (RX / TX 각각) | DUT 출력이 나올 때마다 큐 앞에서 pop → 입력 순서대로 짝, 기대값 없는 출력 → 에러 | 종료 시 left rx_q / tx_q = 0 / 0
+5 | 리셋 출력값 | uart_interface SVA × 5 | Rst =1 이면,  tx=1, tx_busy=0, rx_done=0, 
+FIFO empty=1/full=0 | ASSERT_* UVM_ERROR
+
+--- slide 13 ---
+검증 시나리오 개요와 결과 ->  검증 항목별 결과
++5% 랜덤에서 데이터 비교 FASTER 378 FAIL → 트러블 슈팅
+# | 검증 항목 (12장) | ① 랜덤 5000
+(baud ±5%) | ② 랜덤 5000
+(baud ±2%)
+1 | RX 수신 데이터
+rx_data = 기대값 | FAIL 378
+PASS 4622 / 5000 | PASS
+5000 / 5000
+2 | TX 루프백 데이터
+tx 8 bit = 기대값 | FAIL 378
+FASTER 378 · 나머지 0 | PASS
+5000 / 5000
+3 | TX stop bit 검사
+9.5 bit 지점 tx = 1 | PASS
+stop bit error 0 | PASS
+stop bit error 0
+4 | 출력 순서 · 누락 · 중복
+종료 시 큐 잔량 0 | PASS
+left 0 / 0 | PASS
+left 0 / 0
+5 | 리셋 출력값
+SVA 5종 | PASS
+위반 0 | PASS
+위반 0
+
+--- slide 14 ---
+로그 분석 ①  ->  UVM Report (baud ±5%, 5000회)
+FASTER 시나리오에서 fail발생, VM_ERROR 756 = RX FAIL 378 + TX FAIL 378
+5000
+total frame
+4622
+RX / TX PASS
+378
+RX / TX FAIL
+1
+FAIL 은 kind = FASTER 에만
+NORMAL 0, SLOWER 0 → baud 가 빠를 때만 문제
+2
+RX FAIL 값 = TX FAIL 값
+틀린 값이 FIFO·TX 를 그대로 통과 → 루프백 경로는 정상
+
+--- slide 15 ---
+로그 분석 ②  ->  FAIL 패턴 추출
+FAIL 의 78% 가 bit7 하나만 틀림(XOR 0x80), 대부분 원래 bit7=0 → stop bit(1)를 bit7 로 읽은 것
+sim.log 의 UVM_ERROR (앞부분)
+1
+FASTER 1,684 프레임 중 378 FAIL (22.4%)
+NORMAL 1,647 / SLOWER 1,669 은 0
+2
+XOR 0x80 (bit7 만) : 296건 = 78%
+0xC0 / 0x40 (bit6 포함) 56건 → 한 비트 밀려 샘플
+3
+원래 bit7=0 인 경우 336 / 378
+bit7=0 → 1 로 바뀜 = stop bit 를 샘플 (추정 → 파형으로 확인)
+가설
+FASTER(-5%) 프레임은 비트가 짧아서
+DUT 가 D7 을 샘플할 때 이미 stop bit 구간
+→ 트러블 슈팅에서 파형으로 확인
+
+--- slide 16 ---
+커버리지  ->  send_data × kind cross
+5000회 랜덤으로 768 cross bin 중 767개 hit (99.87%), 빠진 bin 은 (0xC0, SLOWER) 1개
+COV report (regression, 5000회)
+구멍 분석 (로그에서 SEQ 5000줄 집계)
+· 미적중 bin : send_data=0xC0 &  kind=SLOWER
+
+--- slide 17 ---
+커버리지  ->  send_data × kind cross
+RUN 을 5000 → 10000 으로 늘려 768 cross bin 을 모두 채움 : Overall 100% (5445번째 item 에서 마지막 bin hit)
+COV report (v3, RUN=10000)
+RUN 에 따른 cross 커버리지 (같은 seed 누적)
+
+--- slide 18 ---
+실행 횟수 증가  ->  RUN 5000 → 10000 (v3, baud ±5%)
+같은 seed 로 RUN 만 10000 으로 늘림 → 10000 / 10000 PASS, UVM_ERROR 0, 커버리지 100%
+sim.log  (make sim RUN=10000)
+항목 | RUN 5000 | RUN 10000
+RX / TX PASS | 5000 / 5000 | 10000 / 10000
+RX / TX FAIL | 0 / 0 | 0 / 0
+UVM_ERROR / FATAL | 0 / 0 | 0 / 0
+cross (send_data × kind) | 99.87 %  (767 / 768) | 100 %  (768 / 768)
+Overall coverage | 99.96 % | 100 %
+
+--- slide 19 ---
+트러블 슈팅
+FASTER FAIL 을 uart_rx RTL 수정으로 PASS 시킨 과정
+①  문제 상황 : ±5% 에서 FASTER 프레임 FAIL (0x52 → 0xD2)
+②  원인 : start 검출 지연 L (b_tick 격자 + 연속 프레임 누적)
+③  수정 사항 : uart_rx start 동기 tick (v3)
+④  결과 : 같은 프레임 Verdi 비교 + 회귀 FAIL 378 → 0
+
+--- slide 20 ---
+트러블 슈팅 ①  ->  문제 상황 : baud ±5% 에서 FASTER FAIL
+±5% 5000회 중 FASTER 378건 FAIL (±2% 는 PASS). 0x52 → 0xD2 : D7 자리에서 stop bit(1)를 읽음
+Verdi 확대 : 20,048 ~ 20,063us (커서 = driver D7 끝)
+D7 샘플 a4→d2
+0이 아니라 1을 읽음
+10100100
+11010010
+0
+0
+0
+1
+0
+1
+0
+1
+0
+1
+
+--- slide 21 ---
+트러블 슈팅 ②  ->  원인 : start 검출 지연 L
+기존 RX 는 start 를 b_tick 에서만 검사 → 0~6.51us 늦게 검출, 그 시점부터 tick을 세므로 모든 샘플이 L 만큼 밀림
+uart_rx (v2, 기존) : start 검출 · 샘플 부분 요약
+1
+IDLE : b_tick 일 때만 rx 검사
+하강 후 다음 b_tick 까지 0 ~ 6.51us 늦게 START
+→ 검출 지연 L  (frame #18 : 5.845us)
+2
+START / DATA : 검출 시점부터 tick 카운트
+8 tick + 16 tick × k → 모든 샘플이 L 만큼 밀림
+L > 5.21us 면 FASTER D7 대신 stop(1) 샘플
+3
+STOP : stop 중앙까지 16 tick 더 대기
+연속 FASTER 면 STOP 중에 다음 start 도착
+→ 다음 프레임 L 누적 (1 tick 초과 가능)
+
+--- slide 22 ---
+트러블 슈팅 ③  ->  수정 사항 : uart_rx RTL (v3)
+start 하강을 매 clk 검사하고, RX 전용 tick 을 그 순간부터 세도록 바꿔 검출 지연을 6.51us → 25ns 로 줄임
+1
+rx 2단 싱크로나이저 적용
+기존에 b_tick마다 샘플링하여 메타스테이블 발생확률을 
+낮췄던것을 싱크로나이저를 추가하여 대체
+2
+IDLE 매 clk 검사
+B매 clk마다 샘플링을 하며 최대지연시간을 크게 낮춤 
+ → L ≈ 25ns
+
+--- slide 23 ---
+트러블 슈팅 ④  ->  결과 : 같은 프레임 비교 + 회귀
+같은 seed 의 0x52 프레임이 v3 에서 정상 수신, ±5% 5000회 FAIL 378 → 0 (TB 는 그대로, uart_rx 만 교체)
+v2 (기존) : 커서(driver D7 끝) 뒤에서 샘플 → d2
+v3 (수정) : 커서 앞에서 샘플 → 52
+같은 프레임 (#18, FASTER 0x52) | v2 (기존) | v3 (수정)
+검출 지연 L | 5,845 ns | 25 ns
+D7 샘플 여유 | -0.637 us (늦음) | +5.173 us
+수신값 | 0xD2 (FAIL) | 0x52 (PASS)
+회귀 결과 (같은 seed)
+baud 오차 | RUN | v2 FAIL | v3 FAIL
+±2% | 5000 | 0 | 0
+±5% | 5000 | 378 | 0
+±5.26% | 1000 | - | 4
+±5.88% | 1000 | - | 210
+1
+목표 달성
+±5% FASTER 378건 → 0, UVM_ERROR 0
+±2% 도 그대로 PASS (기존 동작 유지)
+2
+남은 한계 = UART 규격
+±5.26% 부터 다시 FAIL : 10 bit 동안 0.5 bit 밀리면 실패
+→ 8N1 이론 한계 약 ±5%, 실사용 ±2~3%
+
+--- slide 24 ---
+실행 횟수 증가  ->  RUN 5000 → 10000 (v3, baud ±5%)
+같은 seed 로 RUN 만 10000 으로 늘림 → 10000 / 10000 PASS, UVM_ERROR 0, 커버리지 100%
+sim.log  (make sim RUN=10000)
+항목 | RUN 5000 | RUN 10000
+RX / TX PASS | 5000 / 5000 | 10000 / 10000
+RX / TX FAIL | 0 / 0 | 0 / 0
+UVM_ERROR / FATAL | 0 / 0 | 0 / 0
+cross (send_data × kind) | 99.87 %  (767 / 768) | 100 %  (768 / 768)
+Overall coverage | 99.96 % | 100 %
+
+--- slide 25 ---
+최종 결론
+Index | 프로젝트 결과 | PASS유무
+1. | 랜덤 10000회 에서 RX 수신값·TX 루프백 값이
+Scoreboard 큐 비교로 모두 일치 | 10000 / 10000
+PASS
+3. | send_data × kind cross 768 bin 전부 hit
+(RUN 10000, 5445번째 item 에서 0xC0 / SLOWER 채움) | 100 %
+(Overall)
+4. | ±5% FAIL 378건 원인(start 검출 지연) 규명,
+uart_rx 수정(v3) 후 ±5% 5000회 FAIL 0 | 378 → 0
+PASS (v3)
+
+--- slide 26 ---
+THANK YOU
+감사합니다
+
+--- slide 27 ---
+부록
+A  실행 흐름과 VCS 옵션
+B  DUT 파형 : 1 프레임 루프백 전체
+C  Verdi : rx_done → FIFO → TX 핸드셰이크
+D  리셋 파형 + SVA
+E  baud 허용오차 계산
+
+--- slide 28 ---
+부록 A  ->  실행 흐름과 VCS 옵션
+make comp → make sim RUN=N → sim.log / wave.fsdb → Verdi 순서로 실행
+make comp
+vcs -full64 -sverilog
+-ntb_opts uvm-1.2
+-debug_access+all -kdb
+-top tb_uart_uvm
+make sim RUN=5000
+./simv +RUN_COUNT=5000
++UVM_VERBOSITY=UVM_MEDIUM
++UVM_TIMEOUT=20s
+-l sim.log
+산출물
+sim.log (UVM Report)
+wave.fsdb (앞 30ms)
+simv.daidir (KDB)
+make verdi
+verdi -dbdir simv.daidir
+-ssf wave.fsdb
+
+--- slide 29 ---
+부록 B  ->  DUT 파형 : 1 프레임 루프백 전체
+RX 가 1 프레임을 받으면 rx_done 직후 TX 가 같은 값을 송신하고, 그동안 다음 RX 프레임이 동시에 들어옴 (최종 RTL v3)
+1  0 ~ 989.6us  rx 로 0x89 (SLOWER) 수신, data_reg 가 오른쪽 시프트하며 89 완성
+2  989.585us  rx_done 1clk → 50ns 뒤 TX START, tx_busy=1, tx 에서 0x89 송신
+3  1,099us ~  TX 송신 중에 RX 는 다음 프레임 0xFB 수신 → 2,088.6us rx_done #1
+
+--- slide 30 ---
+부록 C  ->  Verdi : rx_done → FIFO → TX 핸드셰이크 (시나리오 2)
+rx_done 부터 tx start bit 까지 5 clk(50ns) : FIFO 두 단을 각각 1 clk 에 통과, 대기 없이 바로 TX 시작
+rx_done
+tx_req
+tx_busy=1 / tx=0 (start bit)
+신호 : empty(위) = U_FIFO_RX.empty · pop_data = w_rx_pop_data · empty(아래) = U_FIFO_TX.empty · c_state = U_UART_TX.c_state (0 IDLE / 1 START) · 커서 989,585,000 ps
+1  989,585ns   rx_done=1, rx_data=0x89 → FIFO_RX push
+2  989,595ns   FIFO_RX empty=0 → w_xfer=1 (RX pop + TX push)
+3  989,605ns   FIFO_TX empty=0, 데이터 0x89 이동
+4  989,615ns   tx_req 1clk (TX pop + tx_start), tx_wait=1
+5  989,625ns   U_UART_TX IDLE(0) → START(1)
+6  989,635ns   tx=0 (start bit), tx_busy=1
+
+--- slide 31 ---
+부록 D  ->  리셋 파형 + SVA (시나리오 1, 최종 RTL v3)
+rst=1 구간(0~20ns)에서 tx=1, tx_busy=0, rx_done=0, FIFO empty=1 / full=0 → SVA 위반 0건
+uart_interface : 리셋 property
+확인 방법
+· scoreboard 판정 대상이 아님 → 파형 + concurrent assertion 으로 확인
+· 위반 시 `uvm_error("ASSERT_RST_*") 가 찍히도록 작성
+· 3개 런의 UVM Report 에 ASSERT_* ID 가 없음 → 위반 0건
+
+--- slide 32 ---
+부록 E  ->  baud 허용오차 계산
+D7 샘플 창(885.36~891.87us)이 FASTER D7 끝(890.57us)을 넘어서면 FAIL → 이론 허용오차 약 4.86%
+1
+FAIL 조건
+샘플 L + 885.36 > D7 끝 890.57 us
+→ 검출 지연 L > 5.21us 이면 FAIL
+2
+허용오차
+(0.5 bit − 1 tick) / 9 bit
+= (52.08 − 6.51) / 937.44 ≈ 4.86%  <  5%
+3
+L 을 없애면
+샘플이 885.36us 에 고정 (L≈0)
+D7 끝 890.57us 보다 5.2us 앞 → PASS
+

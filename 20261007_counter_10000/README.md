@@ -32,6 +32,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW03_counter`](../homework/HW03_counter/) — Counter 설계 및 FPGA 검증  (매핑 추정)
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

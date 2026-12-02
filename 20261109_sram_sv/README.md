@@ -30,6 +30,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW15_ram_sv`](../homework/HW15_ram_sv/) — RAM TB 버전 1 vs 버전 2 — Scoreboard 기대값 비교 방식
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

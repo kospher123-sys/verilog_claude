@@ -43,6 +43,11 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW09_uart_loopback_fifo`](../homework/HW09_uart_loopback_fifo/) — FIFO + UART_LOOPBACK 설계 및 검증  (매핑 추정)
+- [`homework/HW10_uart_fifo_ascii`](../homework/HW10_uart_fifo_ascii/) — UART_FIFO_ASCII 설계 및 검증
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

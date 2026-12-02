@@ -56,6 +56,7 @@ lib/                 다른 프로젝트로 임포트하는 원본 모듈
 ├── rtl/
 └── constraints/
 showcase/            완성 프로젝트 스냅샷 (챕터 종료 시 수동 복제)
+homework/            수업 제출 과제 발표자료 (슬라이드 이미지 + 텍스트)
 docs/
 ├── module_map.md    모듈 중복 맵 (자동 생성)
 └── templates/       README · CHANGELOG 템플릿
@@ -63,7 +64,8 @@ tools/               생성·정리 스크립트
 ```
 
 **2026-10 ~ 2026-11 폴더는 Vivado 프로젝트 구조(`*.srcs/sources_1/new/`)를 그대로 보존합니다.**
-`lesson/practice/final` 분류는 이후 추가되는 폴더부터 적용합니다.
+2026-12 이후 VCS/Verdi 로 작업한 폴더는 `rtl/ tb/ sim/ versions/ docs/` 구조를 씁니다.
+수업 버전과 자작 버전의 구분은 `versions/` 와 그 안의 `CHANGELOG.md` 에 있습니다.
 
 ## 기록 규칙
 
@@ -74,6 +76,7 @@ tools/               생성·정리 스크립트
 
 ## 참고
 
+- 과제 발표자료: [`homework/`](homework/) — 제출 과제 18건의 슬라이드
 - 모듈 중복 현황: [`docs/module_map.md`](docs/module_map.md)
 - 문법·개념 학습 노트는 Notion에 별도 정리 (이 레포는 DUT별 검증 기록 전용)
 - Vivado 프로젝트 파일(`.xpr`)과 파형 설정(`.wcfg`)은 커밋하지 않습니다. 재생성은 [`tools/create_project.tcl`](tools/create_project.tcl) 참고.

@@ -40,6 +40,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW_extra_stopwatch_watch`](../homework/HW_extra_stopwatch_watch/) — STOP WATCH · WATCH
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

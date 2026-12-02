@@ -1,0 +1,229 @@
+--- slide 1 ---
+STOP WATCH · WATCH
+01
+Verilog 기반 스톱워치·시계 통합 설계
+MINI PROJECT
+10조  팀원 [ 고근영 · 서도현 ]
+
+--- slide 2 ---
+프로젝트 개요
+02
+01
+설계 목적 · 보드 동작 구성
+스톱워치와 시계 기능을 하나의 시스템에 통합 설계하고 기능을 추가한다.
+02
+전체 블록 다이어그램
+입력부터 시간 생성, 선택, FND  출력까지의 흐름을 설명한다.
+03
+전체 모듈 구조 분석
+전체 구조를 바탕으로 각 모듈의 역할과 세부 동작을 설명한다.
+04
+시뮬레이션
+기능별 시나리오와 파형을 통해 설계 동작을 검증한다.
+05
+문제 해결 : Trouble shooting
+설계 과정에서 발생한 문제와 원인, 해결 방법을 정리한다.
+06
+최종 결과 및 고찰
+목표 대비 구현 결과의 검증 내용을 정리하고, 배운 점과 개선 방향을 제시한다.
+
+--- slide 3 ---
+프로젝트 개요
+목적과 구성
+03
+01
+설계 목적
+Verilog를 이용해 스톱워치와 시계 기능을 하나의 FPGA 시스템 통합
+02
+주요 기능
+STOP_WATCH  시간 측정 START · STOP · RESET · LAP TIME 
+WATCH          기본시계 동작·시간 설정
+03
+시스템 구성
+WATCH와 STOP_WATCH를 독립된 모듈로 구성하고, 
+공통 버튼 입력을 모드에 따라 각 모듈로 전달한다.
+
+두 모듈의 시간 정보 중 선택한 값을 하나의 FND에 표시한다.
+SW[0] sw_clock_mode:   기능 선택 
+SW[1] sw_display_mode:    표시 선택 SW[2] sw_setting_mode:    시계 설정
+
+Buttun : btnL / btnR / btnU / btnD 
+
+7-segement: 시간 . 분  / 초 . m초
+
+Led : 0: clock_mode   1: display_mode
+       2: setting_mode 3: lap_mode
+
+--- slide 4 ---
+동작 영상
+BASYS 3 보드 구현
+04
+
+--- slide 5 ---
+전체 블록 다이어그램
+개념도 정리본
+05
+입력 처리부 · 버튼 신호를 안정화하고 모드에 따라 전달한다.    
+시간 동작부 · 시계와 스톱워치를 독립된 모듈로 구성한다.
+표시부 · 선택한 모듈의 시간을 공통 FND에 표시한다.
+
+--- slide 6 ---
+버튼 → 디바운싱→ block →  STOP_WATCH 과정
+06
+버튼 입력 처리 : btn_debounce
+ q_reg : 최근 버튼 입력 8개를 저장     - 버튼 하나의 입력을 8클록 연속 확인
+ debounce : 저장된 입력이 모두 1인지 확인
+ edge_reg : 이전 debounce 값을 저장
+    - 이전 눌림 상태를 저장하고, 현재 상태와 비교 해 누른 순간 에만 펄스를 생성합니다.
+ o_btn : 상승 엣지를 검출해 1클록 펄스 생성
+    - o_btn : 버튼을 누른 순간에만 한 번 동작 신호 전달
+선택하지 않은 모듈의 버튼 입력은 0으로 유지​
+· FSM : 
+R·L·U 버튼과 현재 상태 c_state를 비교해 
+다음 상태 n_state를 결정하고, 클록 상승 시 c_state에 저장  
+· 데이터패스 : 
+실행 중 10ms 틱마다 1/100초를 계산하고, 경계값에
+ 도달하면 o_tick을 다음 카운터로 전달해 초 → 분 → 시를 갱신 
+· LAP : D 버튼 입력 시 LIVE → LAP으로 전환하며
+ 현재 시간을 별도 레지스터에 저장·출력. 
+재입력 시 LIVE로 돌아가 현재 측정 시간을 출력
+
+--- slide 7 ---
+시나리오 1 파형 설명
+Btn_block 기능 확인 - sw[0]에따라서 버튼 입력이 STOPWATCH,WATCH모듈 중 하나로 제대로 출력 되는지 확인
+07
+SW[0] = 0  -> WATCH 모드
+SW[0] = 1  -> STOPWATCH 모드
+버튼 입력이 WATCH 모듈로 출력됨
+버튼 입력이 STOPWATCH 모듈로 출력됨
+SW[0]= 0, 1 의 입력에 따라서 버튼입력이 
+
+SW[0] = 0[watch] 과 SW[0]= 1[stop_watch] 각 모듈로 입력됨
+
+--- slide 8 ---
+STOPWATCH 추가기능 블록도 - lap_block
+STOPWATCH_DATAPATH > lab_blcok
+08
+STOPWATCH 상세 블록 다이어그램
+Register
+판단 로직 + Register
+
+--- slide 9 ---
+STOPWATCH 추가기능 상세 설명 - lab_block
+next_state_CL   |   sequential SL   |   output_CL
+09
+다음 상태는 btnD입력에 따라서 전이됨
+LAP상태일때는 lab_시간을 출력함
+SL에서 다음 상태를 업데이트 하고,
+LIVE 상태에서 LAP으로 넘어갈때 
+입력되는 시간들을 laP_변수에 저장함
+
+--- slide 10 ---
+시나리오 2 파형 설명
+STOPWATCH의 LAP 기능 확인- STOPWATCH로 진입해, 동작을 해보고 lap기능 구현을 확인함
+10
+LAP 진입
+BtnD 입력
+BtnD 입력
+Lap_시간 변수에는 LAP상태에 진입할때의 타이머 값을 저장해 가지고 있음
+내부 타이머는 LAP 상태와 무관하게 계속 값을 생성함
+출력은 LAP상태일때는 lap_시간 변수에서 값을 출력하고, LIVE 상태에는 i_시간 값에서 출력함
+
+--- slide 11 ---
+전체 블록 다이어그램
+11
+
+--- slide 12 ---
+WATCH 기능별 상세 설명 - setting_time
+Next_state_CL    |   output_CL
+12
+Setting 이 들어오면 btnR,btnL 입력에 따라서 다음상태를 결정
+현재 상태, btnU, btnD 입력을 
+이용해 시간을 바꿔출력
+Next_state_CL
+Output_CL
+
+--- slide 13 ---
+WATCH 기능별 상세 설명 - setting_time (깜빡이 기능 추가)
+13
+1주기 약 0.3초
+
+--- slide 14 ---
+WATCH 기능별 상세 설명 - DATAPATH
+Watch_datapath
+14
+Setting값이 들어오면 counter_reg에 rst_count 값을 대입
+
+--- slide 15 ---
+시나리오 3 파형 설명
+WATCH의 시간 설정 기능 확인 - sw[2] 신호를 입력후 버튼조작으로 시간설정기능이 구현됐는지 확인
+15
+Setting 진입
+Msec +1
+_1 -> _10  전이
+sec -1
+_10 -> _1 전이
+Setting 탈출
+_1 : msec 자리
+_10 : sec 자리
+1
+_1 : msec 자리
+0
+0
+0
+0
+0
+0
+btnR, btnL 값에 따라 c_state (설정을 바꿀 자리) 변경
+btnU, btnD 값에 따라 rst_시간 값이 바뀌며 전체 출력이 UPDATA 됨
+
+--- slide 16 ---
+전체 블록 다이어그램
+개념도 정리본
+16
+
+--- slide 17 ---
+시나리오 4 파형 설명
+Fnd_mux_2x1 확인- sw[0] 에 따라서 STOPWATCH,WATCH모듈에서 출력된 시간값 중에서 선택해 출력하는지 확인
+17
+BtnR 입력->타이머 run
+SW[0] = 1 -> STOPWATCH
+0
+STOPWATCH모듈, WATCH모듈은 각각의 출력을 계속 만들고 있고,
+sw[0]에 입력에 따라서 두 모듈중 하나의 출력을 BCD로 전달해 표시
+
+--- slide 18 ---
+Troubleshooting
+실제 겪은 사례를 증상, 원인, 수정, 재검증 순서로 정리
+18
+LAP블록 구현중 lap_시간 값의 처리로직에서 랫치 발생
+원인: [입력]    수정 내용: [입력]    재검증 파형: [삽입]
+02
+사례 2  [실제 증상 입력]
+원인: [입력]    수정 내용: [입력]    재검증 결과: [입력]
+03
+점검 후보
+버튼 중복 반응, 자리올림 오류, 모드 전환 후 표시 불일치
+lap_시간값을 next_stat CL로직에서 처리 
+=> 매순간 0값이 되며 정상적으로 저장 X
+모두 순차회로에서 lap값의 저장과 초기화을 진행해 해결
+SL에서 초기화, CL에서 값 저장  => 한 변수를 순차,조합 회로에서 할당하면 LATCH 발생
+
+--- slide 19 ---
+결론과 고찰
+19
+결론
+WATCH와 STOPWATCH를 독립된 모듈로 구성
+버튼 입력과 FND의 통합 시스템을 구현.
+고찰 · 설계 경험
+●버튼 입력과 출력을 선택하도록 구성하면서 모듈 간 제어 신호와 데이터 흐름을 이해함.
+
+●모듈로 구성하는 과정에서 모듈의 이름, 비트 폭등의 통일의 중요성을 알게됨.
+●LATCH가 발생하는 이유와 해결방법을 배울 수 있었음.
+검증 결과
+● sw[0]에 따라서 버튼입력이 stopwatch, watch        모듈 중 한 곳으로 선택해 입력됨.
+● STOPWATCH의 LAP 동작을 확인.
+● WATCH의 시간설정 기능을 확인.
+● sw[0]에 따라서 stopwatch, watch모듈 중 
+   한 곳에 출력값이 BCD로 출력됨을 확인.
+

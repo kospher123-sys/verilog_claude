@@ -39,6 +39,10 @@
 
 <!-- TODO -->
 
+## 과제 발표자료
+
+- [`homework/HW14_counter_256`](../homework/HW14_counter_256/) — COUNTER_256 (3-MODE) SystemVerilog TB 설계 및 검증
+
 ---
 
 - 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)

@@ -1,0 +1,212 @@
+--- slide 1 ---
+COUNTER_256 (3-MODE)
+SystemVerilog TB 설계 및 검증
+검증: 시뮬레이션 (TB)
+언어: SystemVerilog
+도구: Vivado (xsim)
+이름 : 고근영
+날짜 : 2026-11-06
+
+--- slide 2 ---
+프로젝트 개요
+프로젝트 이름 :
+counter_256 SystemVerilog TB 검증
+입/출력 :
+mode, run_stop, clear, rst / counter[7:0]
+목적 :
+랜덤 입력 TB에서 mode=1을 3clk 유지시키고, mode·run_stop·clear 동작별로 PASS/FAIL 판정
+DUT : counter_256
+rst / clear = 1
+counter ← 0  (최우선)
+run_stop = 1, mode = 0
+counter + 1  (증가)
+run_stop = 1, mode = 1
+counter − 1  (감소)
+run_stop = 0
+counter 유지  (stop)
+
+--- slide 3 ---
+TB 블록 다이어그램
+tb_counter_3mod (class 기반 검증 환경)
+generator가 랜덤 transaction을 만들고, driver가 negedge에 DUT 입력으로 인가. monitor가 posedge+1ns에 샘플링해 scoreboard가 기대값과 비교
+generator
+transaction.randomize()
+mode 3clk 유지
+driver
+@(negedge clk)
+입력 인가
+DUT
+counter_256
+monitor
+@(posedge clk) #1
+입력·출력 샘플링
+scoreboard
+expected_count 비교
+동작별 PASS/FAIL
+gen2drv_mbox
+virtual interface
+virtual interface
+mon2scb_mbox
+gen_next_evt (다음 transaction 요청)
+counter_interface : clk, rst, mode, run_stop, clear, counter[7:0]
+report() : 동작별 집계
+
+--- slide 4 ---
+랜덤 입력 설계 ->  transaction 클래스와 mode 3clk 유지
+mode가 1로 뽑히면 static hold_cnt로 다음 2번의 randomize()에서도 mode=1을 강제해 3clk 동안 유지
+mode_dist
+mode 0 : 1 = 9 : 1 가중치로 랜덤 생성
+static int hold_cnt
+모든 transaction 객체가 공유하는 남은 유지 클럭 수. 매 클럭 new로 객체를 새로 만들어도 값이 이어짐
+mode_hold
+hold_cnt > 0 이면 mode == 1 을 강제하는 implication 제약
+post_randomize()
+randomize() 직후 자동 호출. mode=1이 새로 뽑히면 hold_cnt = 2, 유지 중이면 hold_cnt − 1
+randomize 순서별 hold_cnt 변화
+#1 mode=1
+랜덤 · hold→2
+#2 mode=1
+강제 · hold→1
+#3 mode=1
+강제 · hold→0
+#4 자유
+9:1 랜덤
+
+--- slide 5 ---
+Scoreboard 설계 ->  동작별 PASS / FAIL 판정
+monitor가 넘긴 입력으로 expected_count를 갱신하고, DUT counter와 === 비교해 4가지 동작별로 집계
+rst || clear ?
+clear
+expected = 0
+run_stop ?
+stop
+expected 유지
+mode ?
+mode0
+expected + 1
+mode1
+expected − 1
+1
+0
+0
+1
+0
+1
+판정 기준
+expected_count === tr.counter
+같으면 PASS, 다르면 FAIL로 각 동작 카운터 증가
+logic [7:0]이라 0 − 1 = 255로 DUT와 같이 랩어라운드
+
+--- slide 6 ---
+COUNTER_256 시뮬레이션  시나리오 및 검증
+Index | 확인할 내용 | 확인할 항목 | 예상하는 결과
+1. | mode=1 3clk 유지 확인 | mode, clk | mode=1 최소 30ns(3clk) 유지
+유지 길이는 30ns의 배수
+2. | mode0 증가 / mode1 감소 | run_stop, mode, counter | mode=0이면 클럭마다 +1
+mode=1이면 −1 (0→255)
+3. | stop 유지 / clear 초기화 | run_stop, clear, counter | run_stop=0이면 값 유지
+clear=1이면 0 (최우선)
+4. | 랜덤 입력 301회 전체 판정 | expected_count, counter | 동작별 집계에서 FAIL 0
+
+--- slide 7 ---
+시뮬레이션  결과 waveform 분석 ->  1. 전체 파형과 mode 유지 길이
+약 3,000ns 동안 랜덤 입력을 인가. mode=1 구간 길이를 측정한 결과 모두 30ns(3clk)의 정수배로 유지되어 설계를 만족
+mode 행 (빨간 박스) 전체 구간
+mode=1 구간 길이 (파형 픽셀 측정)
+30 · 60 · 90 · 120 · 150 · 210 · 390 ns
+→ 모두 30ns(3clk)의 배수, 30ns보다 짧은 구간 없음
+60ns 이상은 3clk 유지가 끝난 직후 mode=1이 다시 뽑혀 새 3clk가 이어진 경우
+확인 필요 : mode 분포
+mode=1 비중 약 75%
+9:1 가중치가 적용됐다면 3clk 유지를 감안해도 약 25%여야 함
+50:50으로 뽑혔을 때의 이론값(75%)과 일치 → dist 미적용 추정
+
+--- slide 8 ---
+시뮬레이션  결과 waveform 분석 ->  2. mode=1 3clk(30ns) 유지
+540ns에 mode=1이 뽑힌 뒤 570ns까지 정확히 30ns(3clk) 유지되며, 그 사이 감소 · stop · clear가 모두 정상 동작
+빨간 박스: mode=1 30ns 유지   노란 박스: counter 변화
+mode=1 유지 중 동작
+1. 545ns  run_stop=1, mode=1
+    counter 0 → 255 (감소, 언더플로)
+2. 555ns  run_stop=0
+    counter 255 유지 (stop)
+3. 565ns  clear=1
+    counter 0 (mode=1이어도 clear 우선)
+4. 570ns  mode=0 복귀
+    540 → 570ns = 30ns = 3clk
+입력은 driver가 negedge(540, 550, 560ns)에 인가하고, DUT는 다음 posedge(545, 555, 565ns)에 반영
+
+--- slide 9 ---
+시뮬레이션  결과 waveform 분석 ->  3. mode0 증가 동작
+run_stop=1, mode=0, clear=0일 때 상승엣지마다 counter가 1씩 증가하며 설계를 만족
+빨간 박스: 0 → 1 → 2 (+1씩)   노란 박스: mode·clear 변경
+증가 구간 동작
+1. 580ns  clear 0으로 해제
+    run_stop=1, mode=0 유지
+2. 585ns  counter 0 → 1
+3. 595ns  counter 1 → 2
+    상승엣지마다 +1 → mode0 PASS
+4. 600ns  mode=1, clear=1 (노란 박스)
+    605ns counter 0 → clear 우선
+
+--- slide 10 ---
+시뮬레이션  결과 waveform 분석 ->  4. mode1 감소 · stop · clear 동작
+감소 중 run_stop=0이 되면 값을 유지하고, clear=1이 들어오면 mode와 관계없이 다음 클럭에 0이 되어 설계를 만족
+구간별 동작
+1. ~1255ns  mode=1, run_stop=1
+    255 → 254 → 253 (감소)
+2. 1265ns  run_stop=0
+    253 유지 (stop)
+3. 1270ns  clear=1, mode=1
+    1275ns counter 0 (clear 우선)
+4. 1285~1295ns  run_stop=0
+    0 유지 (stop)
+파란 박스: 감소   노란 박스: stop 유지   빨간 박스: clear 입력
+
+--- slide 11 ---
+시뮬레이션  결과 ->  scoreboard report
+랜덤 입력 301회를 동작별로 판정한 결과 FAIL 없이 모두 PASS하여 검증을 완료함
+Tcl 콘솔 : GEN → DRV → MON → SCB 순으로 출력 후 판정
+301
+전체 판정 수
+0
+FAIL
+동작별 PASS
+mode0   20 / 20
+mode1   60 / 60
+stop     85 / 85
+clear  136 / 136
+
+--- slide 12 ---
+Index | 확인할 내용 | 확인할 항목 | 예상하는 결과 | PASS유무
+1. | mode=1 3clk 유지 확인 | mode, clk | mode=1 최소 30ns(3clk) 유지
+유지 길이는 30ns의 배수 | PASS
+2. | mode0 증가 / mode1 감소 | run_stop, mode, counter | mode=0이면 클럭마다 +1
+mode=1이면 −1 (0→255) | PASS
+3. | stop 유지 / clear 초기화 | run_stop, clear, counter | run_stop=0이면 값 유지
+clear=1이면 0 (최우선) | PASS
+4. | 랜덤 입력 301회 전체 판정 | expected_count, counter | 동작별 집계에서 FAIL 0 | 301/301
+PASS
+시뮬레이션 결과
+
+--- slide 13 ---
+최종 결론
+Index | 프로젝트 결과 | PASS유무
+1. | 랜덤 입력 301회에서 mode0 · mode1 · stop · clear
+모든 동작이 expected_count와 일치 | 301 / 301
+PASS
+2. | hold_cnt + post_randomize로 mode=1 3clk 유지
+모든 mode=1 구간이 30ns 배수 (파형) | PASS
+(파형 확인)
+개선점
+mode 분포 확인
+mode=1 비중 약 75%, PASS 수 mode0:mode1 = 20:60. 9:1 설정과 반대이며 50:50일 때 값과 일치 → xsim에서 dist 미적용 추정, 원인 확인 필요
+3clk 유지 자동 판정
+현재는 파형으로만 확인. scoreboard에서 연속 mode=1 길이를 세어 3의 배수인지 PASS/FAIL 추가
+clear 비중 조정
+clear가 136/301(45%)로 커서 카운트 동작 판정 수가 적음 → clear에도 dist 가중치 적용
+
+--- slide 14 ---
+THANK YOU
+감사합니다
+

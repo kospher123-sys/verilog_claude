@@ -1,0 +1,265 @@
+--- slide 1 ---
+FIFO + UART_LOOPBACK 설계 및 검증​
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+프로젝트 개요
+프로젝트 이름 : FIFO + UART_LOOPBACK 설계 및 검증 
+입/출력 : RX/TX
+목적 :
+UART_LOOPBACK 구조에서 FIFO 모듈을 추가해 설계 및 검증
+TX, RX
+통신 프로그램
+Comport master
+
+--- slide 3 ---
+블록 다이어그램
+UART_LOOPBACK_FIFO
+RX로 들어온 값이 모듈 내부의 UART_RX, UART_TX를 차례로 통과하며 동일한 값이 TX로 출력됨
+Data_path
+controll_path
+
+--- slide 4 ---
+관련 기술(related technical) : UART통신 규격
+비트레이트 9600, start 비트 = 0, STOP 비트 = 1​
+비트레이트 : 1초에 보내는 비트의 수를 나타냄. clk신호를 공유하지 않는 UART 통신에서는 비트레이트를 통해 싱크를 맞춤
+보드 타임 - 한 비트를 보내는 시간
+
+--- slide 5 ---
+관련 기술(related technical) : 보드타임 분주
+기존엔 보드의 100Mhz를 주기로 값을 읽어옴 -> 메타스테이블이 발생할 확률이 높음
+기존 clk보다 주기가 길고, 보드 타임을 계산하기 쉬운 틱신호를 활용해 메타스테이블 발생확률을 낮춤
+보드 타임 - 한 비트를 보내는 시간
+한 보드 타임에 16번 틱이 발생하도록 분주함
+
+--- slide 6 ---
+관련 기술(related technical) UART 모듈 소개
+Tx_start 값이 1이 되면, 보드의 Tx포트를 통해 tx_data값을 송신​
+1비트씩 입력되는 rx값을 받아, rx_data를 출력​
+
+--- slide 7 ---
+UART_TX 상태 전이도  - START, DATA, STOP 상태에서 srat비트~stop비트까지 출력함
+IDLE : 평시 상태
+Tx = 1 출력
+Tx_busy = 0 출력
+관련 기술(related technical)
+START : start비트 출력
+Tx = 0  출력
+Tx_busy = 1 출력
+DATA : data 비트 출력
+Tx = data[0] ~ data[7] 출력
+Tx_busy = 1 출력
+STOP : stop비트 출력 
+Tx = 1  출력
+Tx_busy = 1 출력
+
+--- slide 8 ---
+관련 기술(related technical) : UART_TX 의 출력 타이밍
+B_tick을 16번 카운트 하여 보드 타임에 맞춰 동작
+Bit_count_reg를 통해 8개의 비트를 순서대로 송신
+DATA 상태의 동작
+보드타임 카운트
+비트 넘버 카운트
+Tx_next변수 업데이트 -> 다음 상승엣지에 출력
+DATA상태 진입후 tx가 출력되고 보드타임이 지난다음 bit_count가 1증가하고 다음 비트가 출력
+Tx의 출력 타이밍 : bit_count = 0이 되면, tx_data의 0번째 비트가 다음 clk에 출력됨 1 보드 타임이후 bit_count = 1이 되고, tx_data의 1번째 비트가 다음 clk에 출력됨
+
+--- slide 9 ---
+시뮬레이션  결과 waveform 분석 ->  1. TX모듈에서 data상태의 동작 타이밍 확인
+STAR상태에서 tx_data를 data_reg에 저장, bit_count를 증가시키며1비트씩 송신후 STOP상태로 전이되며 설계를 만족
+0
+0
+0
+1
+0
+0
+1
+0
+1
+0
+DATA 상태
+
+--- slide 10 ---
+UART_RX 상태 전이도  - DATA에서 rx핀에서 값을 입력 받아 데이터를 저장함
+IDLE : 평시 상태
+Rx_data = 이전 값 출력
+Rx_done = 0 출력
+관련 기술(related technical)
+START : start비트 확인
+Rx_data = 0 출력
+Rx_done = 0 출력
+DATA : data 비트 저장
+Rx_data = 8비트를 저장하며 출력
+Rx_done = 0 출력
+STOP : stop비트 확인 
+Rx_data = 이전 값 출력
+Rx_done = 1 출력
+
+--- slide 11 ---
+관련 기술(related technical) : UART_RX 의 출력 타이밍
+B_tick을 16번 카운트 하여 보드 타임에 맞춰 동작
+Rx입력 값을 data변수에 1비트씩 총 8비트 저장
+DATA 상태의 동작
+Tx_next변수 업데이트 -> 다음 상승엣지에 출력
+DATA상태 진입후 1보드타임이 지나면 rx값을 읽어 저장하고, bit_count를 1증가시키며 설계를 만족함
+Rx의 입력 타이밍 : bit_count = 0이 되면 1보드타임을 보내고 1 돌아온 상승엣지에서 rx입력을data_next에 저장하고, bit_count = 1이 됨
+보드타임 카운트
+비트 넘버 카운트
+
+--- slide 12 ---
+시뮬레이션  결과 waveform 분석 ->  2. RX모듈에서 data상태의 동작 타이밍 확인
+bit_count가 증가 될때 보드타임에 중간 타이밍에서 rx에서 값을 읽어와 data_reg에 저장함
+0
+0
+1
+0
+0
+1
+0
+0
+
+--- slide 13 ---
+관련 기술(related technical) : FIFO 상세 블록 다이어 그램
+PUSH, POP 입력에따라 PUSH_DATA를 register에 저장하거나 값을 읽어 POP_DATA로 출력함
+주요 신호 정리
+
+입력
+Waddr :쓰기작업시 메모리 주소
+Raddr : 읽기 작업시 메모리 주소
+Push : 쓰기 요청
+Pull : 읽기 요청
+
+출력
+Full : 메모리가 가득 찬 상태
+Empty : 메모리가 비어있는상태
+데이터를 저장하는 register
+PUSH, POP입력에 따라 register에 데이터를 저장하거나 값을 출력함
+
+--- slide 14 ---
+FIFO 모듈 시뮬레이션  시나리오 및 검증
+Index | 테스트 조건 | 확인할 항목 | 예상하는 결과
+1. | PUSH only 동작 확인 | Registe_file, wptr | PUSH동작시 PUSH_DATA가 register_file로 1개씩 저장됨
+4번 이상 PUSH되면 FULL값이 1이되고 더 이상 wptr값이 변하지않음
+2. | POP only 동작 확인 | Rx, rptr | POP동작시 register_file에 저장된값이 순서대로 출력
+4번 이상 POP되면 EMPTY값이 1이되고 더 이상 rptr값이 변하지않음
+3. | PUSH & POP  동작 확인 | Wptr, tptr | FULL상태에서 PUSH & POP동작시 POP동작만 수행됨
+EMPTY상태에서 PUSH & POP동작시 PUSH동작만 수행됨
+위 두상황을 제외하곤 PUSH, POP 모두 동작하며 wptr,rptr값이 +1됨
+
+--- slide 15 ---
+시뮬레이션  결과 waveform 분석 ->  1. PUSH only 동작 확인
+Push신호마다 다음 상승엣지에서 push신호를 인지하고 register_file에 값이 1개씩 저장되며 Wptr값이 1씩 증가해 설계를 만족
+register_file에 값이 1개씩 저장되며 Wptr값이 1씩 증가 됨
+
+--- slide 16 ---
+시뮬레이션  결과 waveform 분석 ->  2. POP only 동작 확인
+Pop신호가1이되면 상승엣지에서 pop신호를 인지하고 rptr값을 +1한 후 register_file에서 값을 1개씩 출력함
+Rptr값이 1씩 증가하며 register_file에서 값이 1개씩 출력됨
+4번 pop이 진행되면 empty = 1 이 출력되며 rptr은 0으로 고정됨
+상승엣지에서 값의 출력, 값의 저장, rptr값의 변화 발생
+출력은 조합회로로 구성해 rptr값에 변화에 즉각적으로 출력함
+
+--- slide 17 ---
+시뮬레이션  결과 waveform 분석 ->  3. PUSH & POP  동작 확인
+Full 상태에서 PUSH & POP입력이 들어오면 pop동작만수행하고 full =0을 출력하며 설계를 만족
+FULL
+FULL 상태일때 PUSH & POP
+Wptr 값은 변화 X, rptr은 1증가하며 pop 동작 수행
+Full 신호는 1 -> 0으로 값이 변화함
+
+--- slide 18 ---
+시뮬레이션  결과 waveform 분석 ->  4. PUSH & POP  동작 확인
+EMPTY 상태일때의 동작과, FULL, EMPTY 모두 0일때 동작이 설계를 만족함
+① 번 동작 : PUSH 동작만 수행 되며 EMPTY 는 1 -> 0으로 변함
+
+② 번 동작 : wptr,rptr값이 동시에 증가해 FULL, EMPTY상태로 빠지지 않고 동작
+FULL or EMPTY 상태 가 아닐때 PUSH & POP 동작
+EMPTY 상태일때 PUSH & POP
+①
+②
+
+--- slide 19 ---
+UART_LOOPBACK + FIFO 시뮬레이션  시나리오 및 검증
+Index | 확인할 내용 | 확인할 항목 | 예상하는 결과
+1. | RX -> FIFO_RX 로 데이터가 이동하는 타이밍 | Rx_done, Rx_push, register, empty, pop_data | Rx_done신호가 발생하면, push신호로 들어가고 다음 클럭에 데이터 저장 과 pop이 일어남
+2. | FIFO_RX -> FIFO_TX 로 데이터가 이동하는 타이밍 | Rx_empty, tx_push, tx_register, tx_empty, tx_pop_data | FIFO_RX의 EMPTY가 0이 될때, FIFO_TX의 PUSH신호가 들어오고 다음 클럭에 PUSH, POP동작 이 수행됨
+3. | FIFO_TX -> TX 로 데이터가 이동하는 타이밍 | Tx_empty, tx_start, tx_c_state | FIFO_TX의 EMPTY가 0이 될때, TX_START가 1이되고 다음 클럭에 START 상태로 진입함
+4. | 전체동작을 256번 수행했을 때 pass 결과 확인 | Expected_data, result_data | Expected_data, result_data값 비교시FAIL 없이 모두 PASS
+
+--- slide 20 ---
+시뮬레이션  결과 waveform 분석 ->  1. RX -> FIFO_RX 로 데이터가 이동하는 타이밍
+Rx_done신호가 발생하면, push신호로 들어가고 다음 클럭에 데이터 저장 과 pop이 동작해 설계를 만족함
+Register에 값 저장
+RX 수신이끝나면,1. rx_done = 1 -> push =1
+2. push 신호에 다음 상승엣지에서  register[0] = push_data
+ wprt = wprt +1 Empty = 1 -> 0 pop신호는 항상 1이기 때문에, empty가 1이되면 바로 pop동작
+
+3. 값이 pop되고나면 다음클럭에,
+ Empty = 1
+ rprt = rprt +1
+Rx_done
+push
+Empty = 0
+Pop_data
+
+--- slide 21 ---
+시뮬레이션  결과 waveform 분석 ->  2.FIFO_RX -> FIFO_TX 로 데이터가 이동하는 타이밍
+FIFO_RX의 EMPTY가 0이 될때, FIFO_TX의 PUSH신호가 들어오고 다음 클럭에 PUSH, POP동작 이 수행됨
+Register에 값 저장
+FIFO_RX 에서 POP동작하면,1. RX_EMPTY = 0 -> TX_push =1 tx_push_data = rx_pop_data
+ 
+2. 다음 상승 엣지에서 push동작 실행 register[0] = push_data wprt = wprt +1
+ Empty = 0 -> pop 동작 실행
+3. 다음 상승 엣지에서, 
+ Empty = 1
+ rprt = rprt +1
+Rx_done
+FIFO_TX_POP_data
+RX_Empty = 0
+FIFO_RX_POP_data
+TX_push= 1
+FIFO_TX_PUSH_data
+TX_Empty = 0
+
+--- slide 22 ---
+시뮬레이션  결과 waveform 분석 ->  3.FIFO_TX -> TX 로 데이터가 이동하는 타이밍
+FIFO_TX의 EMPTY가 0이 될때, TX_START가 1이되고 다음 클럭에 START 상태로 진입하며 설계를 만족함
+전송할 값을 data_reg에 저장
+FIFO_TX 에서 POP동작하면,1. TX_EMPTY = 0 -> TX_start =1 tx_data = tx_pop_data
+ 
+2. 다음 상승 엣지부터 tx 전송 시작
+ START 상태 진입
+ data_reg = tx_data 
+3. 다음 상승 엣지에서,
+ tx_busy = 1 -> FIFO_TX 의 POP = 0
+Rx_done
+START 상태
+Empty = 0
+TX_POP_data
+TX_start= 1
+TX_data
+TX_Empty = 0
+TX 출력
+
+--- slide 23 ---
+시뮬레이션  결과 waveform 분석 ->  전체동작을 256번 수행했을 때 pass 결과 확인
+PUSH_data, POP_data값 비교시 FAIL 없이 모두 PASS 하여 검증을 완료함
+Task를 만들어 rx에 값을 랜덤으로 입력하고, tx값을 저장함
+랜덤 입력을 256 번 수행
+ALL PASS!!!!
+입력한 expected_data가 rx,tx가 한 싸이클 돌아간뒤 result_data로 출력됨
+
+--- slide 24 ---
+최종 결론
+Index | 프로젝트 결과 | PASS유무
+1. | 256번에 랜덤값 실험에도 fail 없이 모든 데이터 송/수신에 성공 | 256 / 256PASS
+2. | 시뮬레이션을 통해 UART_RX, FIFO_RX, FIFO_TX,UART_TX 사이의 데이터 전달 타이밍이 설계를 만족함을 검증함 | 8 / 8PASS
+
+--- slide 25 ---
+THANK YOU
+감사합니다
+

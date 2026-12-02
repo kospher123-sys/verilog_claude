@@ -1,0 +1,80 @@
+--- slide 1 ---
+FIFO 검증
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+SECTION 01
+프로젝트 개요
+프로젝트 이름 : FIFO 검증
+입/출력 : PUSH_DATA[7:0], PUSH, POP/POP_DATA [7:0], FULL, EMPTY
+목적 :
+PUSH, POP 입력에따라 PUSH_DATA를 register에 저장하거나 값을 읽어 POP_DATA로 출력함
+ | C | B | A
+PUSH
+POP
+A​
+D
+
+--- slide 3 ---
+SECTION 02
+상세 블록 다이어그램
+FIFO
+PUSH, POP 입력에따라 PUSH_DATA를 register에 저장하거나 값을 읽어 POP_DATA로 출력함
+
+--- slide 4 ---
+SECTION 04
+시뮬레이션  시나리오 및 검증
+Index | 확인할 내용 | 예상하는 결과
+1. | POP only 동작 확인 | POP동작시 register_file에 저장된값이 순서대로 출력
+4번 이상 POP되면 EMPTY값이 1이되고 더 이상 rptr값이 변하지않음
+2. | PUSH & POP  동작 확인 | FULL상태에서 PUSH & POP동작시 POP동작만 수행됨
+EMPTY상태에서 PUSH & POP동작시 PUSH동작만 수행됨
+위 두상황을 제외하곤 PUSH, POP 모두 동작하며 wptr,rptr값이 +1됨
+
+--- slide 5 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  1. POP only 동작 확인
+Rptr값이 1씩 증가하며 register_file에서 값이 1개씩 출력됨
+4번 pop이 진행되면 empty = 1 이 출력되며 rptr은 0으로 고정됨
+상승엣지에서 값의 출력, 값의 저장, rptr값의 변화 발생
+출력은 조합회로로 구성해 rptr값에 변화에 즉각적으로 출력함
+
+--- slide 6 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  2. PUSH & POP  동작 확인
+FULL
+FULL 상태일때 PUSH & POP
+Wptr 값은 변화 X, rptr은 1증가하며 pop 동작 수행
+Full 신호는 1 -> 0으로 값이 변화함
+
+--- slide 7 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  2. PUSH & POP  동작 확인
+① 번 동작 : PUSH 동작만 수행 되며 EMPTY 는 1 -> 0으로 변함
+
+② 번 동작 : wptr,rptr값이 동시에 증가해 FULL, EMPTY상태로 빠지지 않고 동작
+FULL or EMPTY 상태 가 아닐때 PUSH & POP 동작
+FULL 상태일때 PUSH & POP
+①
+②
+
+--- slide 8 ---
+SECTION 07
+결론
+FIFO를 설계하고 PUSH, POP입력에 따라 설계에 맞춰 동작함을 검증함
+결론
+Index | 확인할 내용 | 예상하는 결과 | PASS유무
+1. | POP only 동작 확인 | POP동작시 register_file에 저장된값이 순서대로 출력
+4번 이상 POP되면 EMPTY값이 1이되고 더 이상 rptr값이 변하지않음 | PASS
+2. | PUSH & POP  동작 확인 | FULL상태에서 PUSH & POP동작시 POP동작만 수행됨
+EMPTY상태에서 PUSH & POP동작시 PUSH동작만 수행됨
+위 두상황을 제외하곤 PUSH, POP 모두 동작하며 wptr,rptr값이 +1됨 | PASS
+
+--- slide 9 ---
+THANK YOU
+감사합니다
+

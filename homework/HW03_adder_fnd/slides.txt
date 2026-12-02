@@ -1,0 +1,365 @@
+--- slide 1 ---
+8-bit Full Adder BCD
+ 설계 및 FPGA 검증
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+SECTION 01
+프로젝트 개요
+입력 범위
+a [7:0] : 0 ~ 255
+b [7:0] : 0 ~ 255
+버튼 : 1개 on/off
+사용 개발 환경
+Verilog / Vivado
+타겟 하드웨어
+Basys3 FPGA
+프로젝트 이름 : 8-bit Full Adder BCD설계
+입/출력 : 8bit a, 8bit b, 버튼 2개 /7segement
+목적 :
+8bit Adder 결과를 BCD로 출력
+출력 범위
+BCD: 0~510
+B입력 스위치
+A 입력 스위치
+결과  BCD
+가운데 버튼
+
+--- slide 3 ---
+SECTION 02
+계층적 모듈 아키텍처
+하위 모듈
+
+--- slide 4 ---
+SECTION 02
+상세 블록 다이어그램
+Adder_fnd
+a[7:0]
+b[7:0]
+clk
+Fnd_font[7:0]
+Fnd_com[3:0]
+S[7:0] , C
+Ds1 [3:0],ds10 [3:0],ds100 [3:0],ds1000 [3:0]
+reset
+800hz clk
+
+--- slide 5 ---
+SECTION 03
+관련 기술(related technical)
+7segement
+
+--- slide 6 ---
+SECTION 03
+관련 기술(related technical)
+입력된 9bit의 값을 
+10진수의 자리수 별로 분리해 4개의 값으로 출력
+Digit_splitter​
+
+--- slide 7 ---
+SECTION 03
+관련 기술(related technical)
+4가지의 in입력중 sel 값의 따라서 1가지를 선택해 mux-out으로 출력
+Mux_4x1​
+
+--- slide 8 ---
+SECTION 03
+관련 기술(related technical)
+sel 값의 따라서 알맞은 자리수의 fnd_com값을 출력
+Decoder_2x4
+
+--- slide 9 ---
+SECTION 03
+관련 기술(related technical)
+0~15까지의 수를 입력받으면 BCD에서 그값을 표시할 수 있도록 출력 포트에 입력할 8bit값으로 변환함
+Decoder_2x4
+
+--- slide 10 ---
+SECTION 03
+관련 기술(related technical)
+Reset 신호가 1이 들어 올 때 초기화를 진행.
+
+800hz의 클럭 신호를 만듬
+시스템 클락이 62,500번 들어왔을 때마다 신호를 반전시키며 800hz 신호를 만듦
+clk_div_800hz
+모듈의 기능
+
+--- slide 11 ---
+SECTION 03
+관련 기술(related technical)
+Reset 신호를 입력받으면 초기화를 진행.
+
+입력받은 clk신호에 posedge 마다 2bit의 counter_reg 값에 1을 더하며
+00~11을 순서대로 순환
+counter_4
+
+--- slide 12 ---
+SECTION 04
+시뮬레이션 1 시나리오 및 검증
+시뮬레이션 범위
+모든 a,b입력 범위를 시도하면서, 각각의 경우에 4가지 sel값에 따른 fnd_font, fnd_com값을 확인함
+시뮬레이션 목표
+a+b의 값이 정상적으로 9bit 결과로 출력되는지 확인
+fnd_com값의 따라서 fnd_font의 값이 제대로 변하는지 확인
+​
+각각의 a,b값에서 모든 ds_sel 값을 확인
+Adder를 통과한 a+b값을 9bit로 변환한 결과
+
+--- slide 13 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+a+b 의값이 정상적으로 전달됨
+a=0
+b=0
+b=1
+1
+0
+2
+3
+b=2
+b=3
+a+b 의값이 정상적으로 전달됨
+a=254
+b=250
+b=251
+505
+504
+506
+b=252
+a+b의 값이 정상적으로 9bit 결과로 출력되는지 확인​
+
+--- slide 14 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | A | B | C | D | E | F
+C9 | F9 | A4 | B0 | 99 | 92 | 82 | F8 | 80 | 90 | 88 | 83 | C6 | A1 | 86 | 8e
+BCD 변환 표
+002의 첫재 자리 2에 해당하는 fnd_font = a4 출력
+Ds_sel 값에 따라서 fnd-com이변함
+Sum =002
+0에 해당하는 C9 출력
+
+--- slide 15 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | A | B | C | D | E | F
+C9 | F9 | A4 | B0 | 99 | 92 | 82 | F8 | 80 | 90 | 88 | 83 | C6 | A1 | 86 | 8e
+BCD 변환 표
+첫재 자리 4에 해당하는 fnd_font = 99 출력
+Sum =504
+셋째 자리5에 해당하는92 출력
+둘재 자리 0에 해당하는 fnd_font = c9 출력
+Sum =506
+넷째 자리는 0 에해당하는c9 출력
+
+--- slide 16 ---
+SECTION 06
+시뮬레이션 2 시나리오 및 검증
+테스트 벤치 소스 코드
+각각의 a,b 입력마다 4개의 fnd_com을 확인하기 위한 지연시간
+
+--- slide 17 ---
+SECTION 07
+0.625 ms
+시스템 클락이 제대로 800hz로 변환되는지 확인
+1.25 ms
+주파수를 변환한 w_clk_800hz의 파형을 보면Posedge 부터 다음 posedge까지 1.25ms = 800hz ->4 개의 프레임을 1번 순환하는 주파수는 200hz임을 알 수 있다
+
+800hz의 클럭에 맞춰서 fnd_com의 값이 순서대로 바뀜
+시뮬레이션 2 결과 waveform 분석
+
+--- slide 18 ---
+SECTION 07
+시뮬레이션 2 결과 waveform 분석
+-> 0
+변화하는 fnd_com값에 따라 적절한 fnd_fint값이 출력 됨을 확인할 수 있음
+-> 1
+1 <-
+-> 0
+-> 3
+3<-
+
+--- slide 19 ---
+SECTION 08
+Basys3 FPGA 보드 실습 검증
+a=0, b=1, 버튼=00
+a+b = 1,버튼 = 00 -> 첫번째 자리
+BCD -> 1표시
+버튼: 00
+A[7:0]
+B[7:0]
+ON
+a=0, b=1, 버튼=01
+a+b = 1,버튼 = 01 -> 두번째 자리
+BCD -> 0표시
+버튼: 01
+A[7:0]
+B[7:0]
+ON
+BCD 출력
+BCD 출력
+
+--- slide 20 ---
+SECTION 08
+Basys3 FPGA 보드 실습 검증
+a=0, b=1, 버튼=10
+a+b = 1,버튼 = 10 -> 세번째 자리
+BCD -> 0표시
+버튼: 10
+A[7:0]
+B[7:0]
+ON
+a=0, b=1, 버튼=11
+a+b = 1,버튼 = 11 -> 네번째 자리
+BCD -> 0표시
+버튼: 11
+A[7:0]
+B[7:0]
+ON
+BCD 출력
+BCD 출력
+
+--- slide 21 ---
+SECTION 08
+Basys3 FPGA 보드 실습 검증
+a=255, b=255, 버튼=00
+a+b = 510,버튼 = 00 -> 첫번째 자리
+BCD -> 0표시
+버튼: 00
+A[7:0]
+B[7:0]
+전부다ON
+a=255, b=255, 버튼=01
+a+b = 510,버튼 = 01 -> 두번째 자리
+BCD -> 1표시
+버튼: 01
+A[7:0]
+B[7:0]
+BCD 출력
+BCD 출력
+전부다ON
+
+--- slide 22 ---
+SECTION 08
+Basys3 FPGA 보드 실습 검증
+a=255, b=255, 버튼=10
+a+b = 510,버튼 = 10 -> 세번째 자리
+BCD -> 5표시
+버튼: 10
+A[7:0]
+B[7:0]
+a=255, b=255, 버튼=11
+a+b = 510,버튼 = 11 -> 네번째 자리
+BCD -> 0표시
+버튼: 11
+A[7:0]
+B[7:0]
+BCD 출력
+BCD 출력
+전부다ON
+전부다ON
+
+--- slide 23 ---
+SECTION 08
+Basys3 FPGA 보드 실습 검증
+a=0, b=0
+a+b = 0,BCD -> 0000
+A[7:0]
+B[7:0]
+BCD 출력
+전부다 OFF
+a=128, b=128
+a+b = 256,BCD -> 0256
+A[7:0]
+B[7:0]
+BCD 출력
+ON
+a=255, b=255
+a+b = 510,BCD -> 0510
+A[7:0]
+B[7:0]
+BCD 출력
+전부다ON
+ON
+
+--- slide 24 ---
+SECTION 09
+추가 실습 듀티비, 100hz 만들기
+실습 1.
+실습 2.
+듀티비(low:high) 1:2, 2:1, 1:4, 4:1 로 바꿔서 파형 생성
+Fnd_com 변수가 1번순환하는 주기가 100hz이도록 파형 생성
+
+--- slide 25 ---
+SECTION 09
+추가 실습 듀티비, 100hz 만들기
+1주기 의 클럭수 125,000을 1:2 비율로 나누어, low와 high각각의 클럭수 를 계산해 적용
+소스 코드
+833.33 us
+416.67 us
+83,333 clk
+41,667 clk
+
+--- slide 26 ---
+SECTION 09
+추가 실습 듀티비, 100hz 만들기
+1주기 의 클럭수 125,000을 2:1 비율로 나누어, low와 high각각의 클럭수 를 계산해 적용
+소스 코드
+833.33 us
+416.67 us
+83,333 clk
+41,667 clk
+
+--- slide 27 ---
+SECTION 09
+추가 실습 듀티비, 100hz 만들기
+1주기 의 클럭수 125,000을 1:4 비율로 나누어, low와 high각각의 클럭수 를 계산해 적용
+소스 코드
+1,000 us
+250 us
+25,000 clk
+100,000 clk
+
+--- slide 28 ---
+SECTION 09
+추가 실습 듀티비, 100hz 만들기
+1주기 의 클럭수 125,000을 4:1 비율로 나누어, low와 high각각의 클럭수 를 계산해 적용
+소스 코드
+1,000 us
+250 us
+25,000 clk
+100,000 clk
+
+--- slide 29 ---
+SECTION 09
+추가 실습 듀티비, 100hz 만들기
+200hz 1주기 의 클럭수 125,000을 2배한 250,000개의 클럭을 한주기로 생각해 설계
+소스 코드
+2.5ms
+1.25ms
+125,000 clk
+
+--- slide 30 ---
+SECTION 07
+결론 및 설계 고찰
+8-bit adder 와 BCD를 연결해 성공적인 결과 출력 완료
+이전 과정을 통해 제작한 8bit adder 와 이번 BCD조작을 성공적으로 연결하여 두개의 8bit 입력의 합을 성공적으로 BCD에 출력함
+
+--- slide 31 ---
+SECTION 08
+[강점] STRENGTHS
+[한계] LIMITATIONS
+AI 검증 결과 및 차세대 개선안
+각 부분에 입출력에 문제가 없고 정확함
+각 모듈의 구성이 적절함
+Digit_splitter 모듈의 천자리 자릿수계산은 무의미함
+Digit_splitter 모듈에서 사용된 /, % 연산은합성되면 가벼운 구조가 아님
+
+--- slide 32 ---
+THANK YOU
+감사합니다
+

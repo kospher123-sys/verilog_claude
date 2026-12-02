@@ -1,0 +1,251 @@
+--- slide 1 ---
+8-bit Full Adder BCD
+ 설계 및 FPGA 검증
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+SECTION 01
+프로젝트 개요
+입력 범위
+a [7:0] : 0 ~ 255
+b [7:0] : 0 ~ 255
+버튼 : 2개 on/off
+사용 개발 환경
+Verilog / Vivado
+타겟 하드웨어
+Basys3 FPGA
+프로젝트 이름 : 8-bit Full Adder BCD설계
+입/출력 : 8bit a, 8bit b, 버튼 2개 /7segement
+목적 :
+8bit Adder 결과를 BCD로 출력
+출력 범위
+BCD: 0~510
+B입력 스위치
+A 입력 스위치
+결과  BCD
+왼쪽, 오른쪽 버튼
+
+--- slide 3 ---
+SECTION 02
+계층적 모듈 아키텍처
+Digit_splitter
+10 진수 덧셈 계산 결과를 자릿수에맞게 출력함
+Mux_4x1
+자릿수에 맞게 나온 결과 4개중 1개를 선택해 출력
+BCD
+입력된 숫자를 BCD에 표시할 수 있는 신호 bit를 생성
+Adder_fnd
+최종 Top Level 설계
+8-bit Adder
+8비트 입력 2개를 더한 결과를 출력
+Decoder_2x4
+버튼으로 들어온 신호로 BCD에 표시할 자리를 선택
+하위 모듈
+
+--- slide 4 ---
+SECTION 02
+상세 블록 다이어그램
+Adder_fnd
+Digit_splitter
+Mux_4x1
+BCD
+8-bit Adder
+Decoder_2x4
+a[7:0]
+b[7:0]
+sel[1:0]
+Fnd_font[7:0]
+Fnd_com[3:0]
+S[7:0] , C
+Ds1 [3:0],ds10 [3:0],ds100 [3:0],ds1000 [3:0]
+
+--- slide 5 ---
+SECTION 03
+관련 기술(related technical)
+입력된 9bit의 값을 
+10진수의 자리수 별로 분리해 4개의 값으로 출력
+Digit_splitter​
+
+--- slide 6 ---
+SECTION 03
+관련 기술(related technical)
+4가지의 in입력중 sel 값의 따라서 1가지를 선택해 mux-out으로 출력
+Mux_4x1​
+
+--- slide 7 ---
+SECTION 03
+관련 기술(related technical)
+sel 값의 따라서 알맞은 자리수의 fnd_com값을 출력
+Decoder_2x4
+
+--- slide 8 ---
+SECTION 03
+관련 기술(related technical)
+0~15까지의 수를 입력받으면 BCD에서 그값을 표시할 수 있도록 출력 포트에 입력할 8bit값으로 변환함
+Decoder_2x4
+
+--- slide 9 ---
+SECTION 04
+시뮬레이션 시나리오 및 검증
+시뮬레이션 범위
+모든 a,b입력 범위를 시도하면서, 각각의 경우에 4가지 sel값에 따른 fnd_font, fnd_com값을 확인함
+시뮬레이션 목표
+a+b의 값이 정상적으로 9bit 결과로 출력되는지 확인
+fnd_com값의 따라서 fnd_font의 값이 제대로 변하는지 확인
+​
+각각의 a,b값에서 모든 ds_sel 값을 확인
+Adder를 통과한 a+b값을 9bit로 변환한 결과
+
+--- slide 10 ---
+SECTION 05
+시뮬레이션 결과 waveform 분석
+a+b 의값이 정상적으로 전달됨
+a=0
+b=0
+b=1
+1
+0
+2
+3
+b=2
+b=3
+a+b 의값이 정상적으로 전달됨
+a=254
+b=250
+b=251
+505
+504
+506
+b=252
+a+b의 값이 정상적으로 9bit 결과로 출력되는지 확인​
+
+--- slide 11 ---
+SECTION 05
+시뮬레이션 결과 waveform 분석
+0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | A | B | C | D | E | F
+C9 | F9 | A4 | B0 | 99 | 92 | 82 | F8 | 80 | 90 | 88 | 83 | C6 | A1 | 86 | 8e
+BCD 변환 표
+002의 첫재 자리 2에 해당하는 fnd_font = a4 출력
+Ds_sel 값에 따라서 fnd-com이변함
+Sum =002
+0에 해당하는 C9 출력
+
+--- slide 12 ---
+SECTION 05
+시뮬레이션 결과 waveform 분석
+0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | A | B | C | D | E | F
+C9 | F9 | A4 | B0 | 99 | 92 | 82 | F8 | 80 | 90 | 88 | 83 | C6 | A1 | 86 | 8e
+BCD 변환 표
+첫재 자리 4에 해당하는 fnd_font = 99 출력
+Sum =504
+셋째 자리5에 해당하는92 출력
+둘재 자리 0에 해당하는 fnd_font = c9 출력
+Sum =506
+넷째 자리는 0 에해당하는c9 출력
+
+--- slide 13 ---
+SECTION 06
+Basys3 FPGA 보드 실습 검증
+a=0, b=1, 버튼=00
+a+b = 1,버튼 = 00 -> 첫번째 자리
+BCD -> 1표시
+버튼: 00
+A[7:0]
+B[7:0]
+ON
+a=0, b=1, 버튼=01
+a+b = 1,버튼 = 01 -> 두번째 자리
+BCD -> 0표시
+버튼: 01
+A[7:0]
+B[7:0]
+ON
+BCD 출력
+BCD 출력
+
+--- slide 14 ---
+SECTION 06
+Basys3 FPGA 보드 실습 검증
+a=0, b=1, 버튼=10
+a+b = 1,버튼 = 10 -> 세번째 자리
+BCD -> 0표시
+버튼: 10
+A[7:0]
+B[7:0]
+ON
+a=0, b=1, 버튼=11
+a+b = 1,버튼 = 11 -> 네번째 자리
+BCD -> 0표시
+버튼: 11
+A[7:0]
+B[7:0]
+ON
+BCD 출력
+BCD 출력
+
+--- slide 15 ---
+SECTION 06
+Basys3 FPGA 보드 실습 검증
+a=255, b=255, 버튼=00
+a+b = 510,버튼 = 00 -> 첫번째 자리
+BCD -> 0표시
+버튼: 00
+A[7:0]
+B[7:0]
+전부다ON
+a=255, b=255, 버튼=01
+a+b = 510,버튼 = 01 -> 두번째 자리
+BCD -> 1표시
+버튼: 01
+A[7:0]
+B[7:0]
+BCD 출력
+BCD 출력
+전부다ON
+
+--- slide 16 ---
+SECTION 06
+Basys3 FPGA 보드 실습 검증
+a=255, b=255, 버튼=10
+a+b = 510,버튼 = 10 -> 세번째 자리
+BCD -> 5표시
+버튼: 10
+A[7:0]
+B[7:0]
+a=255, b=255, 버튼=11
+a+b = 510,버튼 = 11 -> 네번째 자리
+BCD -> 0표시
+버튼: 11
+A[7:0]
+B[7:0]
+BCD 출력
+BCD 출력
+전부다ON
+전부다ON
+
+--- slide 17 ---
+SECTION 07
+결론 및 설계 고찰
+8-bit adder 와 BCD를 연결해 성공적인 결과 출력 완료
+이전 과정을 통해 제작한 8bit adder 와 이번 BCD조작을 성공적으로 연결하여 두개의 8bit 입력의 합을 성공적으로 BCD에 출력함
+한자리 수 이상의 결과를 한번에 볼 수 없음
+두 입력의 결과를 확인하기 위해서는버튼을 조작해서 한 자릿수씩 직접 확인이 필요함
+
+--- slide 18 ---
+SECTION 08
+[강점] STRENGTHS
+[한계] LIMITATIONS
+AI 검증 결과 및 차세대 개선안
+각 부분에 입출력에 문제가 없고 정확함
+각 모듈의 구성이 적절함
+Digit_splitter 모듈의 천자리 자릿수계산은 무의미함
+Digit_splitter 모듈에서 사용된 /, % 연산은합성되면 가벼운 구조가 아님
+
+--- slide 19 ---
+THANK YOU
+감사합니다
+

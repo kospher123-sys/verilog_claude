@@ -1,0 +1,194 @@
+--- slide 1 ---
+8-bit Full Adder BCD
+ 설계 및 FPGA 검증
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+SECTION 01
+프로젝트 개요
+입력 범위
+리셋 버튼 : 1개
+시스템 클럭 : 100Mhz
+조작 스위치 3개
+사용 개발 환경
+Verilog / Vivado
+타겟 하드웨어
+Basys3 FPGA
+프로젝트 이름 : 4진 카운터 설계
+입/출력 : 버튼 1개 / 7segement
+목적 :
+시스템 클럭을 변환하여 카운터 구현
+출력 범위
+BCD: 0~9999
+결과  BCD
+가운데 버튼
+조작 입력 스위치
+
+--- slide 3 ---
+SECTION 02
+계층적 모듈 아키텍처
+하위 모듈
+
+--- slide 4 ---
+SECTION 02
+상세 블록 다이어그램
+Adder_fnd
+clk
+Fnd_font[7:0]
+Fnd_com[3:0]
+reset
+
+--- slide 5 ---
+SECTION 03
+관련 기술(related technical)
+Tick_generator
+
+--- slide 6 ---
+SECTION 03
+관련 기술(related technical)
+Tick_generator
+0
+1
+TICK
+
+--- slide 7 ---
+Sw[2] Sw[1] Sw[0]
+SECTION 03
+관련 기술(related technical)
+Tick_counter
+조작 입력 스위치
+동작
+멈춤
+증가
+감소
+CLEAR
+
+--- slide 8 ---
+SECTION 03
+관련 기술(related technical)
+100hz에 맞춰서 Tick 신호를 출력함
+
+한 주기의 10,000,000개의 시스템 클럭
+Tick_gen
+
+--- slide 9 ---
+SECTION 03
+관련 기술(related technical)
+10hz의 i_tick 신호가 1이면 clk에 상승엣지에서 동작을 수행함 
+동작을 위해 sw의 값들을 확인
+Tick_counter
+
+--- slide 10 ---
+SECTION 03
+관련 기술(related technical)
+Fnd_controller
+입력 : clk,reset,fnd_data​
+출력: fnd_com, fnd_font​
+
+--- slide 11 ---
+SECTION 04
+시뮬레이션 1 시나리오 및 검증
+시뮬레이션 범위
+10hz 신호를 기준으로  14주기동안 동작
+약 2주기에 한번씩 sw값을 바꿔 동작 확인
+시뮬레이션 목표
+10hz 신호 확인
+타이머 기능 확인 ( 증가,감소, 멈춤, clear , 9999에서 초기화)
+각각의 a,b값에서 모든 ds_sel 값을 확인
+Adder를 통과한 a+b값을 9bit로 변환한 결과
+
+--- slide 12 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+10hz 신호 확인
+100ms
+
+--- slide 13 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+1
+증가
+증가
+2
+3
+4
+
+--- slide 14 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+0
+멈춤
+멈춤
+2
+
+--- slide 15 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+멈춤
+3
+2
+1
+0
+
+--- slide 16 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+clear
+2
+0
+
+--- slide 17 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+증가 동작
+9999
+0
+
+--- slide 18 ---
+SECTION 08
+Basys3 FPGA 보드 실습 검증
+보드 검증
+증가 ->감소 -> 멈춤 -> 증가 -> clear -> 증가 -> reset  순서대로 바꿔가며 동작 확인
+리셋 버튼(가운데)
+sw[2:0]
+BCD 출력
+
+--- slide 19 ---
+SECTION 07
+결론 및 설계 고찰
+시스템 클럭을 활용해 카운터 설계 및 4가지 동작 구현 완료
+시스템 클럭을 활용해 다른 주파수의 tick 신호를 만들고 이 신호를 활용해 카운터를 설계함
+만들어진 카운터에 4가지 추가 동작을 설계함
+
+--- slide 20 ---
+SECTION 07
+결론 및 설계 고찰
+Clk, reset 합성 오류
+카운터 동작 구현중 always 구문안에서 reset신호를 이벤트 리스트에 등록했으나 reset 신호대신 sw[1]신호만을 사용해 
+ambiguous clock in event control [Synth 8-91] 에러가 발생함
+Reset을 활용한 동작을 추가해 주어 해결
+
+--- slide 21 ---
+SECTION 08
+[강점] STRENGTHS
+[한계] LIMITATIONS
+AI 검증 결과 및 차세대 개선안
+시스템 클럭 자체를 변형하지 않은 올바른 방향
+각 모듈의 구성이 적절함
+0~9999를 표현하기위한 적당한 비트수 사용
+Tick_counter 구현 과정에서 불필요한 if 중복이 있고, !==와 !=를 혼동해서 사용함
+
+--- slide 22 ---
+Tick_counter 구현 과정에서 불필요한 if 중복, !==와 != 혼동
+If 문을 정리하여 코드를 수정
+SECTION 08
+AI 검증 결과 및 차세대 개선안
+
+--- slide 23 ---
+THANK YOU
+감사합니다
+

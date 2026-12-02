@@ -1,0 +1,216 @@
+--- slide 1 ---
+ELD_FSM
+ 설계 및 FPGA 검증
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+SECTION 01
+프로젝트1 개요
+입력 범위
+상태 스위치 : 2개
+리셋버튼 :1개
+사용 개발 환경
+Verilog / Vivado
+타겟 하드웨어
+Basys3 FPGA
+프로젝트 이름 : LED_FSM설계
+입/출력 : 스위치 / LED2 3개 
+목적 :
+버튼을 조작해 동작 상태 변경
+출력 범위
+LED: 3개
+가운데 버튼
+조작 입력 스위치
+
+--- slide 3 ---
+SECTION 02
+상세 블록 다이어그램
+FSM
+clk
+LED [2:0]
+reset
+Sw[1:0]
+Next_state
+current_state
+
+--- slide 4 ---
+SECTION 02
+상세 블록 다이어그램
+상태 전이도 1 : LED_FSM
+LED
+Sw = 00
+S1
+S2
+S3
+S1
+S5
+Sw = 01
+Sw = 01
+Sw = 10
+Sw = 11
+Sw = 00
+Sw = 10
+
+--- slide 5 ---
+SECTION 03
+관련 기술(related technical): 1. LED_FSM
+LED_FSM
+출력 LED
+입력 스위치
+
+--- slide 6 ---
+SECTION 03
+관련 기술(related technical) : 1. LED_FSM
+Clk에 상승 엣지에서 next_state 변수 값을current_state값에 할당함
+Reset 신호를 처리함 => 1clk이후 값이 바뀜
+State_resister_SL
+
+--- slide 7 ---
+SECTION 03
+관련 기술(related technical) : 1. LED_FSM
+Case 문으로 현재 상태를 살피고, 각 상태일때 if 문으로 다음상태를 계산함
+랫치를 방지하기위해서 default값을 설정
+Next_CL
+
+--- slide 8 ---
+SECTION 03
+관련 기술(related technical) : 1. LED_FSM
+Case 문으로 현재 상태맞는 LED값을 출력함
+output_CL
+
+--- slide 9 ---
+SECTION 03
+관련 기술(related technical)
+Fnd_controller
+입력 : clk,reset,fnd_data​
+출력: fnd_com, fnd_font​
+
+--- slide 10 ---
+SECTION 04
+시뮬레이션 1 시나리오 및 검증 : LED_FSM
+
+--- slide 11 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+Sw입력으로 계산된 next_state 값이 정상적으로 current_state변수에 저장되는지 확인
+100ms
+1
+1
+4
+4
+S0 상태에서 01입력
+S3 상태에서 01입력
+
+--- slide 12 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+Sw 입력
+현재 상태
+
+--- slide 13 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+Sw 입력
+현재 상태
+
+--- slide 14 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+Sw 입력
+현재 상태
+
+--- slide 15 ---
+SECTION 05
+시뮬레이션 1 결과 waveform 분석
+현재 상태
+LED 출력
+
+--- slide 16 ---
+SECTION 01
+프로젝트2 개요
+입력 범위
+상태 스위치 : 2개
+Reset 버튼 :1개
+사용 개발 환경
+Verilog / Vivado
+타겟 하드웨어
+Basys3 FPGA
+프로젝트 이름 : Counter_fsm​
+입/출력 : 스위치 2개 
+목적 :
+버튼을 조작해 동작 상태 변경
+출력 범위
+Run_stop 변수 
+Clear 변수
+가운데 버튼
+조작 입력 스위치
+
+--- slide 17 ---
+SECTION 02
+상세 블록 다이어그램
+상태 전이도 2 : Counter_FSM
+Sw1 = 1
+stop
+run
+Clear
+Clear = 1
+Run_stop =0
+Clear =0
+Run_stop=1
+Sw0 = 1
+Sw1 = 0
+Sw0 = 0
+reset
+
+--- slide 18 ---
+SECTION 03
+관련 기술(related technical) : 1. LED_FSM
+Casex를 이용해 sw[0] 자리에 우선순위를 높임
+Next_CL
+
+--- slide 19 ---
+SECTION 03
+관련 기술(related technical) : 1. LED_FSM
+Case 문으로 현재 상태맞는 LED값을 출력함
+output_CL
+
+--- slide 20 ---
+SECTION 04
+시뮬레이션 2 시나리오 및 검증 : COUNTER_FSM
+
+--- slide 21 ---
+SECTION 05
+시뮬레이션 2 결과 waveform 분석
+3가지 상태들의 전이 흐름 확인
+Sw 입력
+현재 상태
+
+--- slide 22 ---
+SECTION 05
+시뮬레이션 2 결과 waveform 분석
+현재 상태
+출력
+
+--- slide 23 ---
+SECTION 07
+결론 및 설계 고찰
+2가지 상황에서의 FSM 설계
+상태 전이도를 만들고 그에 따라서 상태를 전이하는 FSM시스템을 설계함
+
+--- slide 24 ---
+SECTION 08
+[강점] STRENGTHS
+[한계] LIMITATIONS
+AI 검증 결과 및 차세대 개선안
+상태 전이와 출력 로직이 분리되어 있음
+상태별 동작이 직관적임
+상태 정의를 parameter보다 localparam으로 만드는 것이 좋음
+
+--- slide 25 ---
+THANK YOU
+감사합니다
+

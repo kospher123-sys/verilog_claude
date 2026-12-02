@@ -1,0 +1,90 @@
+--- slide 1 ---
+UART_FIFO_ASCII
+ 설계 및 검증
+보드: Basys3 (Artix-7)
+언어: Verilog HDL
+도구: Xilinx Vivado
+이름 : 고근영
+날짜 : 2026-10-02
+
+--- slide 2 ---
+SECTION 01
+프로젝트 개요
+프로젝트 이름 : UART_FIFO_ASCII 설계 및 검증
+입/출력 : rx, tx
+목적 :UART_FIFO를 이용해 pc에서 정해진 입력을 받고 틱신호를 발생하는 구조를 설계
+R | C | U | S
+PC 키보드
+
+--- slide 3 ---
+SECTION 02
+상세 블록 다이어그램
+UART_FIFO_LOOPBACK + ASCII_DECORDER
+Rx 핀을 통해 4가지 버튼의 ascii 값을 입력받으면 4가지 신호중 한곳에서 틱신호 발생
+
+--- slide 4 ---
+SECTION 03
+관련 기술(related technical) : ascii_decorder FSM구성
+
+--- slide 5 ---
+SECTION 03
+관련 기술(related technical) : ASCII_DECORDER - ascii값에 따라서 틱신호 발생
+n_state 계산
+Output 출력
+N_state의 기본값은 IDLE  -> enable신호가 없어진  다음 clk에 IDLE 상태로 복귀
+
+--- slide 6 ---
+SECTION 04
+시뮬레이션  시나리오 및 검증
+Index | 테스트 조건 | 확인할 항목 | 예상하는 결과
+1. | 4가지 입력에 따른 틱신호가 발생여부 | Ascii, run_stop, clear, mode, status | 각ascii입력에 따라 run_stop, clear, mode, status 에서 틱신호가 발생
+
+--- slide 7 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  1. 4가지 입력에 따른 틱신호가 발생여부
+Ascii 신호가 입력되면 해당하는 1clk 틱신호가 발생됨
+1 clk 틱신호 발생
+"r" ascii 입력
+
+--- slide 8 ---
+SECTION 05
+시뮬레이션  결과 waveform 분석 ->  1. 4가지 입력에 따른 틱신호가 발생여부
+Ascii 입력에 맞는 틱신호가 발생함
+R 입력
+4번 pop이 진행되면 empty = 1 이 출력되며 rptr은 0으로 고정됨
+C 입력
+U입력
+S입력
+
+--- slide 9 ---
+SECTION 07
+TROUBLE SHOOTING
+문제 : ascii가 입력되고 2clk 이후에 틱신호가 발생함
+2. 원인 : output을 순차 논리에서 처리 - state를 바꾸는데 1clk, state에 맞는 출력을 내는데 1clk이 소요됨
+1 clk 틱신호 발생
+"r" ascii 입력
+순차 회로
+조합 회로
+출력 로직
+
+--- slide 10 ---
+SECTION 07
+TROUBLE SHOOTING
+3. 해결 방안  : output을 순차 논리에서 처리
+4. 결과 : ascii입력 1clk 이후 틱신호 발생
+출력 로직
+1 clk 틱신호 발생
+"r" ascii 입력
+
+--- slide 11 ---
+SECTION 07
+결론
+Ascii 입력에 따라서, 4가지 틱신호가 발생함을 확인함
+결론
+Index | 테스트 조건 | 확인할 항목 | 예상하는 결과 | PASS
+1. | 4가지 입력에 따른 틱신호가 발생여부 | Ascii, run_stop, clear, mode, status | 각ascii입력에 따라 run_stop, clear, mode, status 에서 틱신호가 발생 | PASS
+
+--- slide 12 ---
+THANK YOU
+감사합니다
+
