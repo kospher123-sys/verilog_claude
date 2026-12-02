@@ -35,6 +35,8 @@ FPGA(Basys-3) 기반 RTL 설계와 SystemVerilog class 기반 테스트벤치 �
 | 2026-11-11 | [`20261111_uart_sv`](20261111_uart_sv/) | UART TX 설계 + class TB (백지 복습 포함) | SV | 수업 + 복습 | 완성 |  |
 | 2026-11-18 | [`20261118_textbook_sv`](20261118_textbook_sv/) | SystemVerilog 매크로 실습 — define, 토큰 결합, 문자열화 | SV | 수업 | 완성 |  |
 | 2026-11-25 | [`20261125_uvm`](20261125_uvm/) | UART RX UVM TB — analysis_imp_decl, baud 변조(FASTER/NORMAL/SLOWER) 시나리오 | SV | 수업 | 완성 | UVM |
+| 2026-12-01 | [`20261201_dedicated_cpu`](20261201_dedicated_cpu/) | Dedicated CPU — sum(1..10) FSM+datapath 설계 (VCS/Verdi 첫 실습) | SV | 수업 + 자작 | 완성 | UVM |
+| 2026-12-02 | [`20261202_dedicated_cpu1`](20261202_dedicated_cpu1/) | Dedicated CPU v1/v2 — ALU 공유, register file 구조 비교 | SV | 수업 + 자작 | 진행중 | UVM |
 
 - **출처**: `수업` 강의 중 작성 · `복습` 수업 코드를 보지 않고 백지에서 재작성 · `혼자 연습` 설계 개요만 듣고 직접 설계 · `직접 설계` RTL을 처음부터 작성 · `프로젝트` 제출용 통합 과제
 - **언어**: `V` Verilog · `SV` SystemVerilog

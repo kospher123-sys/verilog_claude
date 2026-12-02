@@ -49,7 +49,8 @@ for cnt,fn,projs,variants in rows:
 os.makedirs('docs',exist_ok=True)
 open('docs/module_map.md','w').write('\n'.join(ml)+'\n')
 
-# ---------- per-folder README ----------
+# ---------- per-folder README (없을 때만 생성) ----------
+skipped = []
 SIM={'Verilog':'Vivado xsim','SystemVerilog':'Vivado xsim'}
 for folder,topic,lang,origin,status in META:
     rtl,tb,ver=srcs(folder)
@@ -71,8 +72,12 @@ for folder,topic,lang,origin,status in META:
         "## 배운 점","","<!-- TODO -->","","---","",
         "- 이 폴더의 모듈이 다른 프로젝트와 겹치는지: [`docs/module_map.md`](../docs/module_map.md)",
         "- 전체 인덱스: [`README.md`](../README.md)",""]
-    open(os.path.join(folder,'README.md'),'w').write('\n'.join(L))
-print("module_map rows:",len(rows),"| readmes:",len(META))
+    rp = os.path.join(folder,'README.md')
+    if os.path.exists(rp):
+        skipped.append(folder)          # 사람이 채운 내용을 덮어쓰지 않는다
+        continue
+    open(rp,'w').write('\n'.join(L))
+print("module_map rows:",len(rows),"| readmes created:",len(META)-len(skipped),"| kept:",len(skipped))
 
 # ---------- root README ----------
 rows=[]

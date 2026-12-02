@@ -47,3 +47,15 @@ adder4_fnd/
 # Python 캐시 (tools/gen_docs.py 실행 시 생성)
 __pycache__/
 *.pyc
+
+# VCS / Verdi 자동 생성물 (makefile 의 `make clean` 으로 재생성)
+csrc/
+simv.daidir/
+verdiLog/
+simv
+simv.vdb/
+*.fsdb
+novas*
+ucli.key
+signal.rc
+unknownSignals.txt

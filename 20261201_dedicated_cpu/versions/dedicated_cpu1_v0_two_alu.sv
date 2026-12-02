@@ -1,0 +1,216 @@
+// 출처: 대화에 붙여넣은 1번째 자작 버전 (2026-12-02 기록).
+// 로컬 20261201 / 20261202 폴더 어디에도 파일로 남아 있지 않아 여기 보존.
+// 특징: alusrc_sel 없음, ALU 2개(U_ALU + U_ALU_SUM), register 모듈명이 reg_a,
+//       mux_2x1 의 선택 포트명이 asrc_sel.
+
+module dedicated_cpu1(
+	input         clk,
+	input         rst,
+	output [31:0] out
+);
+
+	logic asrc_sel,aload,out_sel,lt,sumsrc_sel,sumload;
+
+	control_unit U_CONTROL_UNIT(.*);
+	data_path    U_DATA_PATH   (.*);
+
+endmodule
+
+
+module control_unit(
+	input   logic         clk,
+	input   logic         rst,
+	input   logic					lt,
+	output  logic         asrc_sel,
+	output  logic         sumsrc_sel,
+	output  logic         aload,
+	output  logic         sumload,
+	output  logic         out_sel
+);
+	typedef enum logic [2:0] {S1, S2, S3, S4, S5} state_e;
+	state_e c_state, n_state;
+
+	always_ff@(posedge clk, posedge rst) begin
+		if(rst) begin
+			c_state    <= S1;
+		end else begin
+			c_state <= n_state;
+		end
+	end
+	
+
+	always_comb begin
+		n_state  = c_state;
+		asrc_sel = 0;
+		aload    = 0;
+		sumsrc_sel=0;
+		sumload	 =0;
+		out_sel  = 0;
+
+		case (c_state)
+			S1: begin		// int a = 0
+				asrc_sel = 1'b0;
+				aload    = 1'b1;
+				sumsrc_sel=1'b0;
+				sumload	 = 1'b1;
+				out_sel  = 1'b0;
+				n_state  = S2;
+			end
+			S2: begin		//while(a<10)
+				asrc_sel = 1'b0;
+				aload    = 1'b0;
+				sumsrc_sel= 1'b0;
+				sumload	 = 1'b0;
+				out_sel  = 1'b0;
+				if (!lt) begin
+					n_state  = S5;
+				end else begin
+					n_state  = S3;
+				end
+			end
+			S3: begin		// a = a +1
+				asrc_sel = 1'b1;
+				aload    = 1'b1;
+				sumsrc_sel= 1'b0;
+				sumload	 = 1'b0;
+				out_sel  = 1'b0;
+				n_state  = S4;
+			end
+			S4: begin		// out = a
+				asrc_sel = 1'b0;
+				aload    = 1'b0;
+				sumsrc_sel=1'b1;
+				sumload	 = 1'b1;
+				out_sel  = 1'b0;
+				n_state  = S2;
+			end
+			S5: begin		// out = a
+				asrc_sel = 1'b0;
+				aload    = 1'b0;
+				sumsrc_sel=1'b0;
+				sumload	 = 1'b0;
+				out_sel  = 1'b1;
+				n_state  = S5;
+			end
+		endcase
+	end
+endmodule
+
+
+module data_path(
+	input  logic         clk,
+	input  logic         rst,
+	input  logic         asrc_sel,
+	input  logic         sumsrc_sel,
+	input  logic         aload,
+	input  logic         sumload,
+	input  logic         out_sel,
+	output logic				 lt,
+	output logic  [31:0] out
+);
+
+	logic [31:0] alu_result,asrc_mux, areg_q,alu_sum_result,sumsrc_mux,sumreg_q;
+
+	assign out = (out_sel) ? sumreg_q: 32'hz;
+
+
+	mux_2x1 U_ASRC_MUX(
+		.*,
+		.in0       (32'd0),
+		.in1       (alu_result),
+		.mux_out   (asrc_mux)
+	);
+	
+	mux_2x1 U_SUMSRC_MUX(
+		.*,
+		.asrc_sel(sumsrc_sel),
+		.in0       (32'd0),
+		.in1       (alu_sum_result),
+		.mux_out   (sumsrc_mux)
+	);
+	
+	reg_a U_REG_A(
+		.*,
+		.d         (asrc_mux),
+		.q         (areg_q)
+	);
+	
+	reg_a U_REG_SUM(
+		.*,
+		.aload(sumload),
+		.d         (sumsrc_mux),
+		.q         (sumreg_q)
+	);
+	
+	lt_comp U_LT_COMP(
+		.a(areg_q),
+		.b(32'd10),
+		.lt(lt)
+	);
+	
+	alu U_ALU(
+		.a         (areg_q),
+		.b         (32'd1),
+		.alu_result(alu_result)
+	);
+
+	alu U_ALU_SUM(
+		.a         (alu_result),
+		.b         (sumreg_q),
+		.alu_result(alu_sum_result)
+	);
+
+endmodule
+
+module lt_comp(
+	input  logic [31:0] a,
+	input  logic [31:0] b,
+	output logic	   		lt
+);
+
+	assign lt = (a<b);
+
+endmodule
+
+module mux_2x1(
+	input  logic         asrc_sel,
+	input  logic  [31:0] in0,
+	input  logic  [31:0] in1,
+	output logic  [31:0] mux_out
+);
+	
+	always_comb begin
+		case (asrc_sel) 
+			1'b0 : mux_out = in0;
+			1'b1 : mux_out = in1;
+			default: mux_out = in0;
+		endcase
+		
+	end
+endmodule
+
+module reg_a(
+	input  logic        clk,
+	input  logic        rst,
+	input  logic        aload,
+	input  logic [31:0] d,
+	output logic [31:0] q
+);
+
+	always_ff @(posedge clk, posedge rst)  begin
+		if (rst) begin
+			q <= 32'b0;
+		end else begin
+			if (aload) q <= d;
+		end
+	end
+endmodule
+
+module alu(
+	input  logic [31:0] a,
+	input  logic [31:0] b,
+	output logic [31:0] alu_result
+);
+
+	assign alu_result = a +b;
+endmodule

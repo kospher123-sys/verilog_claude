@@ -33,6 +33,7 @@
 | `watch.v` | 3 | 2 | - | 20261014_stopwtch_watch, 20261027_UART_FIFO_ASCII, 20261029_sensorproject |
 | `watch_stopwatch.v` | 3 | 2 | - | 20261014_stopwtch_watch, 20261027_UART_FIFO_ASCII, 20261029_sensorproject |
 | `SR04_MASTER.v` | 2 | 2 | - | 20261028_sensor, 20261029_sensorproject |
+| `dedicated_cpu1.sv` | 2 | 2 | - | 20261201_dedicated_cpu, 20261202_dedicated_cpu1 |
 | `dht11_unit.v` | 2 | 2 | - | 20261028_sensor, 20261029_sensorproject |
 | `tb_adder.v` | 2 | 2 | - | 20261001_adder, 20261007_blk_nblk |
 | `tb_adder_fnd_800hz.v` | 2 | 2 | - | 20261002_adder_fnd, 20261006_adder_fnd_counter |

@@ -27,8 +27,12 @@ META = [
  ("20261111_uart_sv","UART TX 설계 + class TB (백지 복습 포함)","SystemVerilog","수업 + 복습","완성"),
  ("20261118_textbook_sv","SystemVerilog 매크로 실습 — define, 토큰 결합, 문자열화","SystemVerilog","수업","완성"),
  ("20261125_uvm","UART RX UVM TB — analysis_imp_decl, baud 변조(FASTER/NORMAL/SLOWER) 시나리오","SystemVerilog","수업","완성"),
+ ("20261201_dedicated_cpu","Dedicated CPU — sum(1..10) FSM+datapath 설계 (VCS/Verdi 첫 실습)","SystemVerilog","수업 + 자작","완성"),
+ ("20261202_dedicated_cpu1","Dedicated CPU v1/v2 — ALU 공유, register file 구조 비교","SystemVerilog","수업 + 자작","진행중"),
 ]
 
 SIM_OVERRIDE = {
     "20261125_uvm": "Vivado xsim (UVM)",
+    "20261201_dedicated_cpu": "VCS + Verdi (원격 서버)",
+    "20261202_dedicated_cpu1": "VCS + Verdi (원격 서버)",
 }
