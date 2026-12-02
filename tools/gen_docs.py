@@ -89,3 +89,52 @@ for folder,topic,lang,origin,status in META:
 tpl=open(os.path.join('docs','templates','root_README.md')).read()
 open('README.md','w').write(tpl.replace('<!--INDEX-->', "\n".join(rows)))
 print("root README rows:", len(rows))
+
+# ---------- docs/todo.md (흩어진 TODO 수집) ----------
+import re
+SKIP = ('docs/templates', 'docs/todo.md', '.git')
+pat = re.compile(r'<!--\s*TODO:?\s*(.*?)\s*-->', re.S)
+head = re.compile(r'^#{2,4}\s+(.+?)\s*$', re.M)
+
+def label_for(body, pos, inline):
+    """TODO 주석의 라벨: 주석에 글이 있으면 그 글, 비어 있으면 바로 위 섹션 제목."""
+    if inline:
+        return inline.split('![')[0].strip() or '(제목 없는 항목)'
+    hs = [m.group(1) for m in head.finditer(body, 0, pos)]
+    return hs[-1] if hs else '(제목 없는 항목)'
+
+buckets = {}
+for dp, dns, fns in os.walk('.'):
+    dns[:] = [d for d in dns if d != '.git']
+    for fn in fns:
+        if not fn.endswith('.md'): continue
+        rel = os.path.relpath(os.path.join(dp, fn), '.').replace('\\','/')
+        if any(s in rel for s in SKIP): continue
+        body = open(rel).read()
+        for m in pat.finditer(body):
+            inline = ' '.join(m.group(1).split())
+            lab = label_for(body, m.start(), inline)
+            buckets.setdefault(lab, set()).add(rel)
+
+groups = sorted(((k, sorted(v)) for k, v in buckets.items()),
+                key=lambda kv: (-len(kv[1]), kv[0]))
+total = sum(len(v) for _, v in groups)
+L = ["# 남은 작업 (TODO)", "",
+     "각 README · CHANGELOG 의 `<!-- TODO -->` 를 모은 문서입니다. 빈 TODO 는 **바로 위 섹션 제목**으로 분류했습니다.",
+     "**이 파일을 직접 고치지 마세요** — `tools/gen_docs.py` 가 재생성합니다. 원래 파일의 TODO 를 채우면 여기서 사라집니다.",
+     "", f"<sub>자동 생성 · 기준일 {datetime.date.today()} · {total}곳 / {len(groups)}종류</sub>", "",
+     "## 종류별", ""]
+for lab, files in groups:
+    if len(files) < 2: continue
+    L += [f"### {lab} — {len(files)}곳", "",
+          " · ".join(f"[`{os.path.dirname(f) or '루트'}`]({f})" for f in files), ""]
+singles = [(lab, f[0]) for lab, f in groups if len(f) == 1]
+L += ["## 개별 건", ""]
+if singles:
+    L += ["| 작업 | 위치 |", "|---|---|"]
+    L += [f"| {lab} | [`{f}`]({f}) |" for lab, f in sorted(singles, key=lambda x: x[1])]
+else:
+    L.append("_없음_")
+L.append("")
+open('docs/todo.md','w').write('\n'.join(L))
+print("todo.md:", total, "곳 /", len(groups), "종류")

@@ -77,6 +77,9 @@ tools/               생성·정리 스크립트
 ## 참고
 
 - 과제 발표자료: [`homework/`](homework/) — 제출 과제 18건의 슬라이드
+- **구조를 왜 이렇게 정했는지**: [`docs/decisions.md`](docs/decisions.md)
+- 남은 작업 목록: [`docs/todo.md`](docs/todo.md) (자동 생성)
+- 레포 운영 수칙: [`docs/operations.md`](docs/operations.md)
 - 모듈 중복 현황: [`docs/module_map.md`](docs/module_map.md)
 - 문법·개념 학습 노트는 Notion에 별도 정리 (이 레포는 DUT별 검증 기록 전용)
 - Vivado 프로젝트 파일(`.xpr`)과 파형 설정(`.wcfg`)은 커밋하지 않습니다. 재생성은 [`tools/create_project.tcl`](tools/create_project.tcl) 참고.
