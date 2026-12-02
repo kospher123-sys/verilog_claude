@@ -10,7 +10,13 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+**UART 송수신**을 직접 구현한다. 비동기 직렬 통신이므로 수신 쪽은 클럭이 없고, 보드레이트보다 빠른 tick 으로 비트 중앙을 샘플링해야 한다.
+
+- `uart` 상위에 `uart_tx` · `uart_rx`
+- 송신: `baud_tick_gen`(`F_COUNT = 100_000_000 / 9600`) — 9600 baud
+- 수신: **16배 오버샘플링** (`F_COUNT = 100_000_000 / (9600 * 16)`) 으로 비트 중앙을 잡는다
+- `uart_datastate` → `uart_tx_datastate` + `baud_tick_gen_datastate` — 상태 기반 송신
+- TB: `tb_rx`, `tb_tick_gen`(`BAUD_BIT_PERIOD = 100_000_000 / 9600 * 10`)
 
 ## 파일
 

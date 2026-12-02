@@ -10,7 +10,15 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+**스톱워치와 시계를 하나의 보드에서 모드 전환**으로 쓰는 설계. 이전까지 따로 만든 분주기 · 카운터 · FND · 버튼을 전부 합친 첫 통합 과제.
+
+- 상위 `watch_stopwatch` — `btn_block`(버튼 묶음) + `fnd_mux_2x1`(두 모드의 FND 값 선택)
+- 스톱워치: `stopwatch` → `stopwatch_datapath` + `lap_block`(랩타임) + `tick_counter_stopwatch` + `tick_gen_100hz_stw`
+- 시계: `watch` → `watch_datapath` + `setting_time`(시각 설정) + `tick_counter_watch` + `tick_gen_100hz`
+- 자리 연산: `watch_counter_adder` → `watch_adder_datapath` + `count_reg`
+- FND: `counter_halfsec`(점 깜빡임) · `dot_comparator` · `digit_splitter_fnd` · `mux_8x1` · `mux_4x4` 로 8자리 처리
+- 비트 폭을 파라미터로 분리 (`HOUR_BIT_WIDTH = 5`, `MIN_BIT_WIDTH = 6`, `SEC_BIT_WIDTH = 6`, `MSEC_BIT_WIDTH = 7`)
+- TB 5종: `tb_TOP`, `tb_stopwatch`, `tb_stopwatch_top`, `tb_watch_datapath`, `tb_counter_10000`
 
 ## 파일
 

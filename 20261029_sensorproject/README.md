@@ -10,7 +10,15 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+센서 2종 · UART · 시계/스톱워치 · FND 를 **하나의 TOP 에서 모드 전환**하는 4모듈 통합 설계.
+
+- 상위 `TOP_4MODULE`
+- 입력 분기: `btn_controll` → `btn_debouce_block` + `btn_or_ascii` — 버튼과 UART 명령을 같은 제어 신호로 합친다
+- 표시 분기: `fnd_mux` → `fnd_mode_mux` + `distance_splitter_4places`(거리) + `hm_tp_splitter_4places`(습도·온도) — 모드마다 다른 값을 4자리로 쪼갠다
+- 송신: `tx_sender`, 수신 해석: `RX_ASCII_DECORDER`
+- 센서: `SR04_MASTER`(`tick_gen_us_sr04`, `tick_gen_58us_sr04`), `dht11_controller`
+- 기능부: `watch_stopwatch` 계층
+- 블록도: [`docs/TOP_4MODULE_block_v2.drawio`](docs/TOP_4MODULE_block_v2.drawio)
 
 ## 파일
 

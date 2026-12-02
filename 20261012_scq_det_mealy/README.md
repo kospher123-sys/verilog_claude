@@ -10,7 +10,12 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+**0101 시퀀스 검출기를 Mealy 와 Moore 두 방식으로 각각 구현해 비교**한다. 같은 기능을 상태 수와 출력 시점이 다른 두 구조로 만들어 보는 것이 목적.
+
+- `scq_det_mealy` — Mealy (입력과 현재 상태로 출력 결정 → 출력이 1클럭 빠르다)
+- `nonoverlap_0101detec`, `nonoverlap_0101detec_moore` — non-overlap 검출의 Mealy / Moore 판
+- 상태 인코딩을 파라미터로 둔다 (`s0`~`s3`, `rd0_once` · `rd0_twice` · `rd1_once` · `rd1_twice`)
+- TB: `tb_seq_det_mealy`
 
 ## 파일
 

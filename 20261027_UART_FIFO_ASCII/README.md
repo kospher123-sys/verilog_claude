@@ -10,7 +10,14 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+**UART + FIFO + ASCII 디코더 + 스톱워치/시계**를 하나로 묶은 통합 과제. UART 명령으로도, 버튼으로도 같은 기능을 조작할 수 있게 만든다.
+
+- 상위 `UART_FIFO_ASCII` + `baud_tick_gen_framecount`(프레임 단위 tick)
+- 통신: `uart_rx`, `uart_datastate`, `uart_loopback_FIFO`, `fifo`(`register_file` + `controll_unit`)
+- 해석: `ascii_decorder`
+- 기능부: `watch_stopwatch` 계층 전체 (`stopwatch`, `watch`, `watch_counter_adder`, `btn_block`, `fnd_mux_2x1`)
+- 표시: `fnd_controller` (`counter_halfsec`, `dot_comparator`, `mux_8x1` 포함 8자리판)
+- TB: `tb_tick_gen`
 
 ## 파일
 

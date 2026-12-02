@@ -10,7 +10,12 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+256 카운터를 class 기반 TB 로 검증한다. **같은 DUT 에 TB 를 두 번 짜서 비교**한 것이 이 폴더의 핵심이다.
+
+- DUT: `counter_256.sv` — `rst` · `mode` · `run_stop` · `clear` 입력, 8비트 `counter` 출력
+- `tb_counter256_sv.sv` — 기본 class TB
+- `tb_counter_3mod.sv` — 3가지 모드를 돌리는 TB
+- [`versions/CHANGELOG.md`](versions/CHANGELOG.md) 에 **자작 TB 와 수업 코드의 차이 6건**과 그중 발견된 문제점이 정리돼 있다
 
 ## 파일
 

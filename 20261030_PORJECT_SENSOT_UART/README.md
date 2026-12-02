@@ -10,7 +10,16 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+`20261029_sensorproject` 를 다시 정리한 **최종 제출 프로젝트**. 상위 모듈이 `TOP_4MODULE` 에서 `integrated_system_top` 으로 바뀌었고, 리셋·모드 선택·센서 블록이 모듈로 분리됐다.
+
+- 상위 `integrated_system_top` — 19개 블록을 순서대로 묶는다
+- 리셋: `reset_input_filter` × 3 + `reset_controller` — 스위치 모드 동기화와 리셋 소스 선택
+- 센서: `sr04_top`(`MIN_PERIOD_US = 60_000`), `dht11_controller`(`TIMEOUT_US = 150`), `baud_tick_gen_dht11`(`F_COUNT = 100`)
+- 통신: `uart_fifo_loopback`, `ascii_decoder`, `ascii_sender`
+- 기능부: `control_unit`, `stopwatch_datapath`, `watch_control_unit`, `watch_datapath_sw2`, `lap_time`
+- 표시: `fnd_controller_stopwatch_watch`, `watch_fnd_blink`, `sensor_fnd_controller`
+
+**읽기 좋게 재배치한 판이 [`showcase/sensor_uart_system`](../showcase/sensor_uart_system/) 에 있습니다** — 인터페이스 표와 블록 계층이 정리돼 있다.
 
 ## 파일
 

@@ -10,7 +10,12 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+설계 개요만 듣고 혼자 짠 통합 연습. **FSM · 카운터 · FND · 버튼 · 인코더**를 한 폴더에 모았다. 아직 미완성이다.
+
+- `encorder_42` — 4-2 인코더 (`if_else_if` 로 우선순위 구현)
+- `fnd_controller`, `btn_debounce`(`BD_PUSH_TIME = 1000`), `controll_unit_btn`, `counter_10000`
+- TB: `tb_fsm`, `tb_counter_10000`
+- `20261012_counter_fsm` 의 모듈을 가져와 쓰면서 자리수 분리와 인코더를 새로 붙였다
 
 ## 파일
 

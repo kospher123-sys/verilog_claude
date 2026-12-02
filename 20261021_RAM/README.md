@@ -10,7 +10,13 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+**메모리와 FIFO**를 다룬다. Vivado BRAM IP 와 직접 구현한 FIFO 를 모두 써보고, UART 루프백에 FIFO 를 끼워 넣는다.
+
+- `bram_ip` — Vivado BRAM IP 사용
+- `fifo` → `register_file` + `controll_unit` (`DEPTH = 4`, `A_BIT_WIDTH = 2`) — 포인터 제어를 제어부로 분리
+- `register_8` — 8비트 레지스터
+- `uart_loopback_FIFO` — UART 수신 → FIFO → 송신
+- TB: `tb_ram`, `tb_fifo`, `tb_tick_gen`
 
 ## 파일
 

@@ -10,7 +10,11 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+8비트 레지스터를 **class 기반 TB 로 검증**한다. `20261103_adder_sv` 의 구조를 상태가 있는 DUT 에 적용하는 단계.
+
+- DUT: `register8.sv`
+- TB: `tb_egister8.sv` — `reg_interface` + `transaction` · `generator` · `driver` · `monitor` · `scoreboad` · `enviroment`
+- 수업 코드를 보지 않고 다시 짠 판이 [`versions/tb_egister8_mine.sv`](versions/tb_egister8_mine.sv) 에 있다 ([`versions/CHANGELOG.md`](versions/CHANGELOG.md))
 
 ## 파일
 

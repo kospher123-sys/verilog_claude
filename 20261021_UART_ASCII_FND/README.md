@@ -10,7 +10,12 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+UART 로 받은 **ASCII 문자를 숫자로 해석해 FND 에 표시**한다. 통신과 표시를 연결하는 첫 단계.
+
+- 상위 `uart_ascii_fnd`
+- `ascii_decorder` — ASCII 코드 → 숫자/명령 변환
+- `uart` + `uart_rx` + `uart_datastate`, 표시는 `fnd_controller`
+- TB: `tb_uart_ascii_fnd`
 
 ## 파일
 

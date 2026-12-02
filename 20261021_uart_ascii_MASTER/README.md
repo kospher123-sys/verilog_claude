@@ -10,7 +10,11 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+`20261021_UART_ASCII_FND` 의 ASCII 디코더를 **정리한 판**. 디코더를 독립 모듈로 떼어낸 것이 차이다.
+
+- `uart_ascii_decorder` 안에 `ascii_decorder`
+- `uart`, `uart_rx`, `uart_datastate`, `fnd_controller` 는 같다
+- TB: `tb_tick_gen`
 
 ## 파일
 

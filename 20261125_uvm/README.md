@@ -10,7 +10,13 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+**UVM 으로 UART RX 를 검증**한다. 직접 만든 class TB 구조를 UVM 의 정해진 계층으로 옮기는 단계.
+
+- DUT: `uart_rx.v` (+ `uart.v`, `uart_datastate.v`)
+- `uart_rx_pkg` — baud 파라미터와 `kind_e` enum (`FASTER` · `NORMAL` · `SLOWER`). 보드레이트를 ±5% 틀어 **수신기가 타이밍 오차를 견디는지** 보는 시나리오
+- 계층: `uart_rx_sequence` → `uart_rx_driver` / `uart_rx_monitor_in` · `uart_rx_monitor_out` → `uart_rx_agent_in` · `uart_rx_agent_out` → `uart_rx_environment` → `uvm_test_uart`
+- `` `uvm_analysis_imp_decl(_in) `` / `(_out)` — scoreboard 가 입력과 출력을 **서로 다른 포트로** 받게 만드는 매크로. 입출력 시점이 다르기 때문에 필요하다
+- 시뮬레이터: Vivado xsim (UVM). 원격 서버의 VCS · Verdi 실습과는 별개 폴더다
 
 ## 파일
 

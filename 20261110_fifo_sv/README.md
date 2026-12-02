@@ -10,7 +10,11 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+**FIFO RTL 을 SystemVerilog 로 직접 작성**하고 TB 까지 짠다. 앞선 폴더들은 DUT 가 주어졌지만 여기서는 설계부터 한다.
+
+- DUT: `fifo_sv.sv` → `register`(저장) + `controll`(포인터·full/empty 판정) 으로 분리
+- `tb_fifo_sv.sv`, `tb_MASTER_fifo.sv` — `fifo_interface` + class 컴포넌트 일식
+- full · empty 경계와 포인터 되돌기(wrap)가 검증 대상
 
 ## 파일
 

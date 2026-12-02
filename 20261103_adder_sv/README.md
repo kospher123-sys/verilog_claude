@@ -10,7 +10,13 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+**SystemVerilog class 기반 TB 의 첫 실습.** 지금까지 모듈로만 짠 TB 를 generator / driver / monitor / scoreboard 클래스로 나눈다.
+
+- DUT: `adder.sv` (단순 가산기 — TB 구조 학습이 목적이라 DUT 는 간단하게)
+- `tb_adder_sv.sv` — `adder_interface` + `transaction` · `generator` · `driver` · `monitor` · `scoreboad` · `environment` 기본형
+- `tb_adder_fork.sv` — 같은 구조에 `fork...join` 적용. 여러 컴포넌트를 동시에 돌리는 방법
+- `tb_homework.sv` — 과제용
+- `tb_adder_fork.v` — 클래스 이름 뒤에 `_` 를 붙인 사본 (같은 이름 충돌을 피하려고 둔 것으로 보인다)
 
 ## 파일
 

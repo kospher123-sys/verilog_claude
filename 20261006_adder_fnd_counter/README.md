@@ -10,7 +10,10 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+`20261002_adder_fnd` 의 `adder.v` 를 그대로 가져와 **카운터 쪽 검증을 보강**한 폴더.
+
+- RTL 은 `20261002_adder_fnd` 와 같은 `adder_fnd` 계층 (가산기 + `fnd_controller`)
+- TB: `tb_adder_fnd_800hz`, `tb_counter_4` — 자리 순번 카운터와 800Hz 분주를 따로 본다
 
 ## 파일
 

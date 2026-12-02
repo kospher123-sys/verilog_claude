@@ -10,7 +10,13 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+**초음파(HC-SR04) 와 온습도(DHT11) 센서**를 제어한다. 둘 다 전용 타이밍 프로토콜이 있어 us 단위 tick 생성이 필요하다.
+
+- 초음파: `SR04_MASTER` → `echo_debouncer` + `controll_unit_sr04` + `tick_gen_us` / 별도 구현 `sr04_controll` → `trig_controll` + `echo_cal` + `tick_gen_us`
+- 온습도: `dht11_MASTER` → `dht11_controller_MASTER`, `dht11_unit` → `dht11_controller` — 단선 양방향 프로토콜
+- 통신·표시부는 `20261027_UART_FIFO_ASCII` 에서 가져왔다 (`UART_FIFO_ASCII`, `fifo`, `uart_rx`, `fnd_controller`)
+- `ascii_decorder_key` 가 추가됐다 — 키 입력 해석
+- TB: `tb_echo_cal`(거리 계산), `tb_dht11_cntl`(프로토콜 타이밍)
 
 ## 파일
 

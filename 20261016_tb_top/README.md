@@ -10,7 +10,11 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+스톱워치의 **롤오버(자리 넘침) 동작만 떼어 TB 를 짜보는 연습**. 설계는 `20261014_stopwtch_watch` 에서 가져왔고 TB 작성이 목적이다. 미완성.
+
+- RTL: `stopwatch` 계층 일부 (`stopwatch_datapath`, `lab_block`, `tick_counter_stopwatch`, `tick_gen_100hz_stw`)
+- TB: `tb_stopwatch_rollover` — `TICK_COUNT = 4` 로 tick 을 줄여 롤오버를 빨리 유도한다
+- `lab_block` 은 `20261014_stopwtch_watch` 의 `lap_block` 과 기능이 같다. 두 모듈의 차이 42줄은 **전부 식별자 이름 변경**(`lap_msec` → `lab_msec`, `LAP` → `LAB` 등)이고 논리는 동일하다
 
 ## 파일
 

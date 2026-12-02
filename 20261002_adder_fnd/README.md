@@ -10,7 +10,11 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+4비트 가산기 결과를 **FND(7-segment) 4자리에 시분할 출력**한다. 숫자를 자리별로 쪼개고 자리를 빠르게 돌려 동시에 켜진 것처럼 보이게 하는 구조.
+
+- 상위: `adder_fnd` — 가산기 + FND 컨트롤러 결합
+- `fnd_controller` 내부: `clk_div_800hz`(시분할 클럭) → `counter_4`(자리 순번) → `decoder_2x4`(자리 선택) / `digit_splitter`(천·백·십·일 분리) → `mux_4x1`(자리 값 선택) → `BCD`(7-segment 패턴)
+- TB 4종: `tb_adder_fnd`, `tb_adder4_fnd`, `tb_adder_fnd_800hz`, `tb_counter_4` — 상위부터 분주기까지 단계별로 검증
 
 ## 파일
 

@@ -10,7 +10,12 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+FSM 카운터에 **버튼 입력**을 붙인다. 실제 버튼은 눌림이 수 ms 동안 떨리므로 디바운스가 없으면 한 번 눌러도 여러 번 입력된다.
+
+- `btn_debounce` — 버튼 떨림 제거
+- `controll_unit_btn`, `controll_unit` — 디바운스된 버튼을 받아 카운터 모드 전환
+- `counter_fsm` + `counter_10000` 데이터부
+- TB: `tb_btn_debounce`(디바운스 단독), `tb_fsm`
 
 ## 파일
 

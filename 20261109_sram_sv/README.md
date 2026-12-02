@@ -10,7 +10,11 @@
 
 ## 설계 개요
 
-<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->
+SRAM 을 class 기반 TB 로 검증한다. 메모리는 **쓴 값을 나중에 읽어 확인해야** 하므로 scoreboard 가 기대값을 따로 보관해야 한다.
+
+- DUT: `ram_ip_sv.sv`
+- TB: `tb_ram_sv.sv` — `ram_inreface` + `transaction` · `generator` · `driver` · `monitor` · `scorboad` · `enviroment`
+- 과제 발표자료([`homework/HW15_ram_sv`](../homework/HW15_ram_sv/))에 **TB 버전 1 과 2 의 scoreboard 기대값 비교 방식 차이**가 정리돼 있다
 
 ## 파일
 
