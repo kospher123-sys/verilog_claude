@@ -48,6 +48,15 @@ $finish at simulation time               360000
 
 `dedicated_cpu2.sv` 기준입니다. 전체 로그: [`docs/sim.log.txt`](docs/sim.log.txt)
 
+**전 버전 실측 (2026-12-03, iverilog 12.0)** — 자세한 내용은 [`versions/CHANGELOG.md`](versions/CHANGELOG.md) 의 D 섹션
+
+| 버전 | 결과 |
+|---|---|
+| `rtl/dedicated_cpu1.sv` | 55 정답 |
+| `rtl/dedicated_cpu2.sv` | 55 정답 |
+| `versions/dedicated_cpu1_1_jajak.sv` (자작) | `z` — 동기 읽기로 FSM 이 출력 state 에 도달하지 못함 |
+| `20261201/versions/dedicated_cpu1_v0_two_alu.sv` (자작) | 65 — ALU 2개를 조합으로 이어 붙여 `+10` 초과 |
+
 <!-- TODO: Verdi 파형 캡처 (register_file 의 ra0/ra1/wa 전환과 rd0/rd1) -->
 
 ## 배운 점

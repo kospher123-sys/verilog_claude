@@ -3,7 +3,7 @@
 각 README · CHANGELOG 의 `<!-- TODO -->` 를 모은 문서입니다. 빈 TODO 는 **바로 위 섹션 제목**으로 분류했습니다.
 **이 파일을 직접 고치지 마세요** — `tools/gen_docs.py` 가 재생성합니다. 원래 파일의 TODO 를 채우면 여기서 사라집니다.
 
-<sub>자동 생성 · 기준일 2026-12-02 · 64곳 / 8종류</sub>
+<sub>자동 생성 · 기준일 2026-12-03 · 62곳 / 6종류</sub>
 
 ## 종류별
 
@@ -23,5 +23,3 @@
 | Verdi 파형 캡처를 docs/ 에 추가 (state 전이 + areg_q/sumreg_q 누적) | [`20261201_dedicated_cpu/README.md`](../20261201_dedicated_cpu/README.md) |
 | Verdi 파형 캡처 (register_file 의 ra0/ra1/wa 전환과 rd0/rd1) | [`20261202_dedicated_cpu1/README.md`](../20261202_dedicated_cpu1/README.md) |
 | 고칠 코딩 습관 | [`20261202_dedicated_cpu1/versions/CHANGELOG.md`](../20261202_dedicated_cpu1/versions/CHANGELOG.md) |
-| 내가 잘못 알고 있던 개념 | [`20261202_dedicated_cpu1/versions/CHANGELOG.md`](../20261202_dedicated_cpu1/versions/CHANGELOG.md) |
-| 이 버전을 실제로 돌려본 적이 없으므로 확인 필요. 돌려보고 결과를 여기에 기록 | [`20261202_dedicated_cpu1/versions/CHANGELOG.md`](../20261202_dedicated_cpu1/versions/CHANGELOG.md) |
