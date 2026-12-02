@@ -17,8 +17,10 @@ def srcs(d):
 
 # ---------- module map ----------
 byname=collections.defaultdict(list); byhash=collections.defaultdict(list)
+SKIP_TOP = {'.git','showcase','lib','tools','docs'}
 for dp,dns,fns in os.walk('.'):
-    if '.git' in dp.split(os.sep): continue
+    parts = dp.split(os.sep)
+    if len(parts) > 1 and parts[1] in SKIP_TOP: continue
     for fn in fns:
         if not fn.endswith(('.v','.sv')): continue
         p=os.path.join(dp,fn)[2:].replace('\\','/')
@@ -36,7 +38,7 @@ rows.sort(key=lambda r:(-r[0],r[1]))
 ml=["# 모듈 중복 맵","",
     "같은 이름의 모듈이 여러 프로젝트에 복사되어 있습니다. Vivado 프로젝트마다 소스를 복사해 쓴 결과이며,",
     "**프로젝트별로 수정된 사본일 수 있으므로 의도적으로 유지**합니다. 어떤 프로젝트가 어떤 모듈을 썼는지 확인하는 용도입니다.",
-    "","- **사본 수**: 레포 전체에서 같은 파일명이 나타난 횟수",
+    "","- **사본 수**: 날짜 폴더 전체에서 같은 파일명이 나타난 횟수 (`lib/`, `showcase/` 제외)",
     "- **내용 변형**: 그중 내용이 서로 다른 버전의 개수 (1이면 전부 동일, 2 이상이면 프로젝트별로 수정됨)",
     "- **lib/ 원본**: `lib/rtl/`에 임포트용 원본이 있는지",
     "",f"<sub>자동 생성: `tools/gen_module_map.py` · 기준일 {datetime.date.today()}</sub>","",

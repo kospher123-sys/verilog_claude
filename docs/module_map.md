@@ -3,7 +3,7 @@
 같은 이름의 모듈이 여러 프로젝트에 복사되어 있습니다. Vivado 프로젝트마다 소스를 복사해 쓴 결과이며,
 **프로젝트별로 수정된 사본일 수 있으므로 의도적으로 유지**합니다. 어떤 프로젝트가 어떤 모듈을 썼는지 확인하는 용도입니다.
 
-- **사본 수**: 레포 전체에서 같은 파일명이 나타난 횟수
+- **사본 수**: 날짜 폴더 전체에서 같은 파일명이 나타난 횟수 (`lib/`, `showcase/` 제외)
 - **내용 변형**: 그중 내용이 서로 다른 버전의 개수 (1이면 전부 동일, 2 이상이면 프로젝트별로 수정됨)
 - **lib/ 원본**: `lib/rtl/`에 임포트용 원본이 있는지
 
@@ -11,13 +11,13 @@
 
 | 모듈 | 사본 수 | 내용 변형 | lib/ 원본 | 등장 프로젝트 |
 |---|---|---|---|---|
-| `fnd_controller.v` | 11 | 8 | O | 20261002_adder_fnd, 20261013_fsm_counter_fnd, 20261014_stopwtch_watch, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, lib |
-| `btn_debounce.v` | 9 | 4 | O | 20261012_counter_fsm, 20261013_fsm_counter_fnd, 20261014_stopwtch_watch, 20261015_uart, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART, lib |
+| `fnd_controller.v` | 10 | 8 | O | 20261002_adder_fnd, 20261013_fsm_counter_fnd, 20261014_stopwtch_watch, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject |
 | `uart_rx.v` | 9 | 3 | - | 20261015_uart, 20261021_RAM, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART, 20261125_uvm |
 | `adder.v` | 8 | 4 | - | 20261001_adder, 20261002_adder_fnd, 20261006_adder_fnd_counter, 20261007_blk_nblk, 20261007_counter_10000, 20261008_control, 20261012_counter_fsm, 20261013_fsm_counter_fnd |
+| `btn_debounce.v` | 8 | 4 | O | 20261012_counter_fsm, 20261013_fsm_counter_fnd, 20261014_stopwtch_watch, 20261015_uart, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART |
 | `uart_datastate.v` | 8 | 4 | - | 20261015_uart, 20261021_RAM, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261125_uvm |
-| `controll_unit_btn.v` | 7 | 3 | O | 20261012_counter_fsm, 20261013_fsm_counter_fnd, 20261014_stopwtch_watch, 20261016_tb_top, 20261027_UART_FIFO_ASCII, 20261029_sensorproject, lib |
 | `uart.v` | 7 | 5 | - | 20261015_uart, 20261021_RAM, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261028_sensor, 20261030_PORJECT_SENSOT_UART, 20261125_uvm |
+| `controll_unit_btn.v` | 6 | 3 | O | 20261012_counter_fsm, 20261013_fsm_counter_fnd, 20261014_stopwtch_watch, 20261016_tb_top, 20261027_UART_FIFO_ASCII, 20261029_sensorproject |
 | `fifo.v` | 5 | 2 | - | 20261021_RAM, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART |
 | `stopwatch.v` | 5 | 4 | - | 20261014_stopwtch_watch, 20261016_tb_top, 20261027_UART_FIFO_ASCII, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART |
 | `counter_10000.v` | 4 | 3 | - | 20261007_counter_10000, 20261008_control, 20261012_counter_fsm, 20261013_fsm_counter_fnd |
