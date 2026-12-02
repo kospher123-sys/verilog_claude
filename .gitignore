@@ -43,3 +43,7 @@ mobaxterm/
 
 # 빈 폴더 / 발표자료 원본
 adder4_fnd/
+
+# Python 캐시 (tools/gen_docs.py 실행 시 생성)
+__pycache__/
+*.pyc
