@@ -28,3 +28,18 @@ usage_statistics_webtalk.*
 .claude/
 .vscode/
 CLAUDE.md
+
+# Vivado 프로젝트 파일 (tools/create_project.tcl 로 재생성)
+*.xpr
+*.wcfg
+
+# 포트폴리오 정리 과정 임시 파일
+*_GEMINI_*
+GEMINI_업로드용_*
+
+# MobaXterm SSH 세션 로그 (원격 서버 IP·계정 포함, 커밋 금지)
+mobaxterm/
+*.log
+
+# 빈 폴더 / 발표자료 원본
+adder4_fnd/
