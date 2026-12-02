@@ -25,4 +25,10 @@ META = [
  ("20261109_sram_sv","SRAM (ram_ip_sv) class 기반 TB","SystemVerilog","수업","완성"),
  ("20261110_fifo_sv","FIFO RTL 직접 작성 + class TB","SystemVerilog","직접 설계","완성"),
  ("20261111_uart_sv","UART TX 설계 + class TB (백지 복습 포함)","SystemVerilog","수업 + 복습","완성"),
+ ("20261118_textbook_sv","SystemVerilog 매크로 실습 — define, 토큰 결합, 문자열화","SystemVerilog","수업","완성"),
+ ("20261125_uvm","UART RX UVM TB — analysis_imp_decl, baud 변조(FASTER/NORMAL/SLOWER) 시나리오","SystemVerilog","수업","완성"),
 ]
+
+SIM_OVERRIDE = {
+    "20261125_uvm": "Vivado xsim (UVM)",
+}

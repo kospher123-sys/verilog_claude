@@ -13,11 +13,11 @@
 |---|---|---|---|---|
 | `fnd_controller.v` | 11 | 8 | O | 20261002_adder_fnd, 20261013_fsm_counter_fnd, 20261014_stopwtch_watch, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, lib |
 | `btn_debounce.v` | 9 | 4 | O | 20261012_counter_fsm, 20261013_fsm_counter_fnd, 20261014_stopwtch_watch, 20261015_uart, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART, lib |
+| `uart_rx.v` | 9 | 3 | - | 20261015_uart, 20261021_RAM, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART, 20261125_uvm |
 | `adder.v` | 8 | 4 | - | 20261001_adder, 20261002_adder_fnd, 20261006_adder_fnd_counter, 20261007_blk_nblk, 20261007_counter_10000, 20261008_control, 20261012_counter_fsm, 20261013_fsm_counter_fnd |
-| `uart_rx.v` | 8 | 2 | - | 20261015_uart, 20261021_RAM, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART |
+| `uart_datastate.v` | 8 | 4 | - | 20261015_uart, 20261021_RAM, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261125_uvm |
 | `controll_unit_btn.v` | 7 | 3 | O | 20261012_counter_fsm, 20261013_fsm_counter_fnd, 20261014_stopwtch_watch, 20261016_tb_top, 20261027_UART_FIFO_ASCII, 20261029_sensorproject, lib |
-| `uart_datastate.v` | 7 | 3 | - | 20261015_uart, 20261021_RAM, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject |
-| `uart.v` | 6 | 4 | - | 20261015_uart, 20261021_RAM, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261028_sensor, 20261030_PORJECT_SENSOT_UART |
+| `uart.v` | 7 | 5 | - | 20261015_uart, 20261021_RAM, 20261021_UART_ASCII_FND, 20261021_uart_ascii_MASTER, 20261028_sensor, 20261030_PORJECT_SENSOT_UART, 20261125_uvm |
 | `fifo.v` | 5 | 2 | - | 20261021_RAM, 20261027_UART_FIFO_ASCII, 20261028_sensor, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART |
 | `stopwatch.v` | 5 | 4 | - | 20261014_stopwtch_watch, 20261016_tb_top, 20261027_UART_FIFO_ASCII, 20261029_sensorproject, 20261030_PORJECT_SENSOT_UART |
 | `counter_10000.v` | 4 | 3 | - | 20261007_counter_10000, 20261008_control, 20261012_counter_fsm, 20261013_fsm_counter_fnd |

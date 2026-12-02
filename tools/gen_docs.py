@@ -1,7 +1,7 @@
 import os, sys, hashlib, collections, datetime
-sys.path.insert(0,'/home/claude/gen')
-from meta import META
-ROOT='/home/claude/kospher123-sys/verilog_claude'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from meta import META, SIM_OVERRIDE
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 def srcs(d):
@@ -54,7 +54,7 @@ for folder,topic,lang,origin,status in META:
     dt=f"{folder[:4]}-{folder[4:6]}-{folder[6:8]}"
     L=[f"# {folder} — {topic}","",
        "| 항목 | 내용 |","|---|---|",f"| 날짜 | {dt} |",f"| 언어 | {lang} |",
-       f"| 출처 | {origin} |",f"| 상태 | {status} |",f"| 시뮬레이터 | {SIM[lang]} |","",
+       f"| 출처 | {origin} |",f"| 상태 | {status} |",f"| 시뮬레이터 | {SIM_OVERRIDE.get(folder, SIM[lang])} |","",
        "## 설계 개요","","<!-- TODO: 무엇을 설계했고 무엇을 검증했는지. 커버한 기능 목록. -->","",
        "## 파일",""]
     if rtl:
@@ -71,3 +71,14 @@ for folder,topic,lang,origin,status in META:
         "- 전체 인덱스: [`README.md`](../README.md)",""]
     open(os.path.join(folder,'README.md'),'w').write('\n'.join(L))
 print("module_map rows:",len(rows),"| readmes:",len(META))
+
+# ---------- root README ----------
+rows=[]
+for folder,topic,lang,origin,status in META:
+    dt=f"{folder[:4]}-{folder[4:6]}-{folder[6:8]}"
+    lg='SV' if lang=='SystemVerilog' else 'V'
+    note='UVM' if folder in SIM_OVERRIDE else ''
+    rows.append(f"| {dt} | [`{folder}`]({folder}/) | {topic} | {lg} | {origin} | {status} | {note} |")
+tpl=open(os.path.join('docs','templates','root_README.md')).read()
+open('README.md','w').write(tpl.replace('<!--INDEX-->', "\n".join(rows)))
+print("root README rows:", len(rows))

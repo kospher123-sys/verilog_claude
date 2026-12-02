@@ -7,32 +7,34 @@ FPGA(Basys-3) 기반 RTL 설계와 SystemVerilog class 기반 테스트벤치 �
 
 | 날짜 | 폴더 | 주제 | 언어 | 출처 | 상태 | 비고 |
 |---|---|---|---|---|---|---|
-| 2026-09-30 | [`20260930_gates`](20260930_gates/) | 기본 게이트 (AND/OR/XOR) | V | 수업 | 완성 | |
-| 2026-10-01 | [`20261001_adder`](20261001_adder/) | 반가산기·전가산기 | V | 수업 | 완성 | |
-| 2026-10-02 | [`20261002_adder_fnd`](20261002_adder_fnd/) | 4bit 가산기 + FND 출력 | V | 수업 | 완성 | |
-| 2026-10-06 | [`20261006_adder_fnd_counter`](20261006_adder_fnd_counter/) | 가산기·FND·카운터 통합 | V | 수업 | 완성 | |
-| 2026-10-07 | [`20261007_blk_nblk`](20261007_blk_nblk/) | blocking / non-blocking 대입 실험 + strobe display | V | 혼자 연습 | 미완성 | |
-| 2026-10-07 | [`20261007_counter_10000`](20261007_counter_10000/) | 10000 분주 카운터 | V | 수업 | 완성 | |
-| 2026-10-08 | [`20261008_control`](20261008_control/) | FSM 제어부 (counter_fsm / led_fsm) | V | 수업 | 완성 | |
-| 2026-10-12 | [`20261012_counter_fsm`](20261012_counter_fsm/) | 버튼 디바운스 + FSM 카운터 | V | 수업 | 완성 | |
-| 2026-10-12 | [`20261012_scq_det_mealy`](20261012_scq_det_mealy/) | 시퀀스 검출기 (Mealy / Moore, non-overlap 0101) | V | 수업 | 완성 | |
-| 2026-10-13 | [`20261013_fsm_counter_fnd`](20261013_fsm_counter_fnd/) | FSM·카운터·FND 통합 연습 (4-2 인코더 포함) | V | 혼자 연습 | 미완성 | |
-| 2026-10-14 | [`20261014_stopwtch_watch`](20261014_stopwtch_watch/) | 스톱워치 + 시계 (watch_stopwatch) | V | 수업 + 복습 | 완성 | |
-| 2026-10-15 | [`20261015_uart`](20261015_uart/) | UART 송수신 기본 (tick_gen, rx, tx) | V | 수업 | 완성 | |
-| 2026-10-16 | [`20261016_tb_top`](20261016_tb_top/) | 스톱워치 롤오버 TB 작성 연습 | V | 혼자 연습 | 미완성 | |
-| 2026-10-21 | [`20261021_RAM`](20261021_RAM/) | BRAM IP · FIFO · 8bit 레지스터 | V | 수업 | 완성 | |
-| 2026-10-21 | [`20261021_UART_ASCII_FND`](20261021_UART_ASCII_FND/) | UART 수신 → ASCII 디코드 → FND 출력 | V | 수업 | 완성 | |
-| 2026-10-21 | [`20261021_uart_ascii_MASTER`](20261021_uart_ascii_MASTER/) | UART ASCII 디코더 정리본 | V | 수업 | 완성 | |
-| 2026-10-27 | [`20261027_UART_FIFO_ASCII`](20261027_UART_FIFO_ASCII/) | UART + FIFO + ASCII + 스톱워치 통합 | V | 수업 | 완성 | |
-| 2026-10-28 | [`20261028_sensor`](20261028_sensor/) | SR04 초음파 · DHT11 온습도 센서 제어 | V | 수업 | 완성 | |
-| 2026-10-29 | [`20261029_sensorproject`](20261029_sensorproject/) | 4모듈 통합 TOP (센서 + UART + 시계 + FND MUX) | V | 프로젝트 | 완성 | |
-| 2026-10-30 | [`20261030_PORJECT_SENSOT_UART`](20261030_PORJECT_SENSOT_UART/) | 센서 · UART 통합 시스템 (최종 프로젝트) | V | 프로젝트 | 완성 | |
-| 2026-11-03 | [`20261103_adder_sv`](20261103_adder_sv/) | SystemVerilog 첫 실습 — adder, fork/join | SV | 수업 | 완성 | |
-| 2026-11-05 | [`20261105_register8_sv`](20261105_register8_sv/) | 8bit 레지스터 class 기반 TB | SV | 수업 + 복습 | 완성 | |
-| 2026-11-06 | [`20261106_counter_sv`](20261106_counter_sv/) | counter_256 class TB (3 mode) — TB v1/v2 비교 | SV | 수업 + 복습 | 완성 | |
-| 2026-11-09 | [`20261109_sram_sv`](20261109_sram_sv/) | SRAM (ram_ip_sv) class 기반 TB | SV | 수업 | 완성 | |
-| 2026-11-10 | [`20261110_fifo_sv`](20261110_fifo_sv/) | FIFO RTL 직접 작성 + class TB | SV | 직접 설계 | 완성 | |
-| 2026-11-11 | [`20261111_uart_sv`](20261111_uart_sv/) | UART TX 설계 + class TB (백지 복습 포함) | SV | 수업 + 복습 | 완성 | |
+| 2026-09-30 | [`20260930_gates`](20260930_gates/) | 기본 게이트 (AND/OR/XOR) | V | 수업 | 완성 |  |
+| 2026-10-01 | [`20261001_adder`](20261001_adder/) | 반가산기·전가산기 | V | 수업 | 완성 |  |
+| 2026-10-02 | [`20261002_adder_fnd`](20261002_adder_fnd/) | 4bit 가산기 + FND 출력 | V | 수업 | 완성 |  |
+| 2026-10-06 | [`20261006_adder_fnd_counter`](20261006_adder_fnd_counter/) | 가산기·FND·카운터 통합 | V | 수업 | 완성 |  |
+| 2026-10-07 | [`20261007_blk_nblk`](20261007_blk_nblk/) | blocking / non-blocking 대입 실험 + strobe display | V | 혼자 연습 | 미완성 |  |
+| 2026-10-07 | [`20261007_counter_10000`](20261007_counter_10000/) | 10000 분주 카운터 | V | 수업 | 완성 |  |
+| 2026-10-08 | [`20261008_control`](20261008_control/) | FSM 제어부 (counter_fsm / led_fsm) | V | 수업 | 완성 |  |
+| 2026-10-12 | [`20261012_counter_fsm`](20261012_counter_fsm/) | 버튼 디바운스 + FSM 카운터 | V | 수업 | 완성 |  |
+| 2026-10-12 | [`20261012_scq_det_mealy`](20261012_scq_det_mealy/) | 시퀀스 검출기 (Mealy / Moore, non-overlap 0101) | V | 수업 | 완성 |  |
+| 2026-10-13 | [`20261013_fsm_counter_fnd`](20261013_fsm_counter_fnd/) | FSM·카운터·FND 통합 연습 (4-2 인코더 포함) | V | 혼자 연습 | 미완성 |  |
+| 2026-10-14 | [`20261014_stopwtch_watch`](20261014_stopwtch_watch/) | 스톱워치 + 시계 (watch_stopwatch) | V | 수업 + 복습 | 완성 |  |
+| 2026-10-15 | [`20261015_uart`](20261015_uart/) | UART 송수신 기본 (tick_gen, rx, tx) | V | 수업 | 완성 |  |
+| 2026-10-16 | [`20261016_tb_top`](20261016_tb_top/) | 스톱워치 롤오버 TB 작성 연습 | V | 혼자 연습 | 미완성 |  |
+| 2026-10-21 | [`20261021_RAM`](20261021_RAM/) | BRAM IP · FIFO · 8bit 레지스터 | V | 수업 | 완성 |  |
+| 2026-10-21 | [`20261021_UART_ASCII_FND`](20261021_UART_ASCII_FND/) | UART 수신 → ASCII 디코드 → FND 출력 | V | 수업 | 완성 |  |
+| 2026-10-21 | [`20261021_uart_ascii_MASTER`](20261021_uart_ascii_MASTER/) | UART ASCII 디코더 정리본 | V | 수업 | 완성 |  |
+| 2026-10-27 | [`20261027_UART_FIFO_ASCII`](20261027_UART_FIFO_ASCII/) | UART + FIFO + ASCII + 스톱워치 통합 | V | 수업 | 완성 |  |
+| 2026-10-28 | [`20261028_sensor`](20261028_sensor/) | SR04 초음파 · DHT11 온습도 센서 제어 | V | 수업 | 완성 |  |
+| 2026-10-29 | [`20261029_sensorproject`](20261029_sensorproject/) | 4모듈 통합 TOP (센서 + UART + 시계 + FND MUX) | V | 프로젝트 | 완성 |  |
+| 2026-10-30 | [`20261030_PORJECT_SENSOT_UART`](20261030_PORJECT_SENSOT_UART/) | 센서 · UART 통합 시스템 (최종 프로젝트) | V | 프로젝트 | 완성 |  |
+| 2026-11-03 | [`20261103_adder_sv`](20261103_adder_sv/) | SystemVerilog 첫 실습 — adder, fork/join | SV | 수업 | 완성 |  |
+| 2026-11-05 | [`20261105_register8_sv`](20261105_register8_sv/) | 8bit 레지스터 class 기반 TB | SV | 수업 + 복습 | 완성 |  |
+| 2026-11-06 | [`20261106_counter_sv`](20261106_counter_sv/) | counter_256 class TB (3 mode) — TB v1/v2 비교 | SV | 수업 + 복습 | 완성 |  |
+| 2026-11-09 | [`20261109_sram_sv`](20261109_sram_sv/) | SRAM (ram_ip_sv) class 기반 TB | SV | 수업 | 완성 |  |
+| 2026-11-10 | [`20261110_fifo_sv`](20261110_fifo_sv/) | FIFO RTL 직접 작성 + class TB | SV | 직접 설계 | 완성 |  |
+| 2026-11-11 | [`20261111_uart_sv`](20261111_uart_sv/) | UART TX 설계 + class TB (백지 복습 포함) | SV | 수업 + 복습 | 완성 |  |
+| 2026-11-18 | [`20261118_textbook_sv`](20261118_textbook_sv/) | SystemVerilog 매크로 실습 — define, 토큰 결합, 문자열화 | SV | 수업 | 완성 |  |
+| 2026-11-25 | [`20261125_uvm`](20261125_uvm/) | UART RX UVM TB — analysis_imp_decl, baud 변조(FASTER/NORMAL/SLOWER) 시나리오 | SV | 수업 | 완성 | UVM |
 
 - **출처**: `수업` 강의 중 작성 · `복습` 수업 코드를 보지 않고 백지에서 재작성 · `혼자 연습` 설계 개요만 듣고 직접 설계 · `직접 설계` RTL을 처음부터 작성 · `프로젝트` 제출용 통합 과제
 - **언어**: `V` Verilog · `SV` SystemVerilog
