@@ -28,3 +28,11 @@ usage_statistics_webtalk.*
 .claude/
 .vscode/
 CLAUDE.md
+
+# Vivado 프로젝트 파일 (tools/create_project.tcl 로 재생성)
+*.xpr
+*.wcfg
+
+# 포트폴리오 정리 과정 임시 파일
+*_GEMINI_*
+GEMINI_업로드용_*
