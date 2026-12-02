@@ -127,12 +127,12 @@ L = ["# 남은 작업 (TODO)", "",
 for lab, files in groups:
     if len(files) < 2: continue
     L += [f"### {lab} — {len(files)}곳", "",
-          " · ".join(f"[`{os.path.dirname(f) or '루트'}`]({f})" for f in files), ""]
+          " · ".join(f"[`{os.path.dirname(f) or '루트'}`](../{f})" for f in files), ""]
 singles = [(lab, f[0]) for lab, f in groups if len(f) == 1]
 L += ["## 개별 건", ""]
 if singles:
     L += ["| 작업 | 위치 |", "|---|---|"]
-    L += [f"| {lab} | [`{f}`]({f}) |" for lab, f in sorted(singles, key=lambda x: x[1])]
+    L += [f"| {lab} | [`{f}`](../{f}) |" for lab, f in sorted(singles, key=lambda x: x[1])]
 else:
     L.append("_없음_")
 L.append("")
