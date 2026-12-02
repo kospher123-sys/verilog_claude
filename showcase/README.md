@@ -19,4 +19,4 @@
 
 | showcase 폴더 | 원본 | 복제 날짜 |
 |---|---|---|
-| _(아직 없음)_ | | |
+| [`sensor_uart_system`](sensor_uart_system/) | `20261030_PORJECT_SENSOT_UART` | 2026-12-02 |
