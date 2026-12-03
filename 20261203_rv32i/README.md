@@ -1,0 +1,126 @@
+# 20261203_rv32i — RV32I 단일 사이클 CPU (R-type)
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-03 |
+| 언어 | SystemVerilog |
+| 출처 | 수업 + 자작 검증 시나리오 |
+| 상태 | 진행중 (R-type 10개 완료) |
+| 시뮬레이터 | Vivado xsim |
+
+## 설계 개요
+
+`20261202_dedicated_cpu1` 의 전용 하드웨어에서 **명령어를 해석하는 CPU** 로 넘어가는 단계입니다.
+전용 CPU 는 FSM 이 할 일을 state 로 고정해 뒀지만, 여기서는 **명령어 비트가 제어 신호를 결정**합니다.
+
+```
+rv32i_top
+├── instruction_mem          instr_rom[0:15], 주소 하위 2비트를 버려 word 단위 접근
+└── rv32i_cpu
+    ├── rv32i_control_unit   opcode/funct3/funct7 -> rf_we, alu_control
+    └── rv32i_datapath
+        ├── register_file    x1~x31 (x0 는 저장소 없이 상수 0), 동기 쓰기 / 조합 읽기
+        ├── alu              alu_control 10비트 = {funct3, funct7} 로 10개 연산 선택
+        └── program_counter
+            ├── pc_alu       pc + 4
+            └── register_pc  비동기 리셋, 리셋 시 0
+```
+
+**핵심 설계 판단 3가지**
+
+1. **`alu_control = {funct3, funct7}` (10비트)** — 디코더를 따로 두지 않고 명령어 필드를 그대로 ALU 에 전달한다.
+   R-type 만 있는 동안은 이것으로 10개 연산이 전부 구분된다 (`SRL`/`SRA`, `ADD`/`SUB` 가 funct7 으로 갈린다)
+2. **`x0` 는 저장소를 만들지 않는다** — `register_file[1:31]` 로 선언하고 읽기에서 `(RA == 0) ? 32'd0 : ...`.
+   `20261202_dedicated_cpu1` 의 register file 에서 쓴 것과 같은 방식
+3. **PC 는 전용 가산기(`pc_alu`)를 쓴다** — ALU 와 공유하지 않는다. 분기 명령이 들어오면 달라질 부분
+
+## 지원하는 연산 — R-type 10개
+
+| 연산 | funct3 | funct7 | | 연산 | funct3 | funct7 |
+|---|---|---|---|---|---|---|
+| ADD | 000 | 0000000 | | SRL | 101 | 0000000 |
+| SUB | 000 | 0100000 | | SRA | 101 | 0100000 |
+| XOR | 100 | 0000000 | | SLT | 010 | 0000000 |
+| OR | 110 | 0000000 | | SLTU | 011 | 0000000 |
+| AND | 111 | 0000000 | | SLL | 001 | 0000000 |
+
+## 파일
+
+### RTL
+- `rtl/rv32i.sv` — top (`rv32i_top`)
+- `rtl/rv32i_cpu.sv` — 제어부 + 데이터패스 결합
+- `rtl/rv32i_control_unit.sv` — opcode 디코드
+- `rtl/rv32i_datapath.sv` — `register_file`, `alu`, `program_counter`, `pc_alu`, `register_pc`
+- `rtl/instruction_mem.sv` — 명령어 ROM
+
+### Testbench
+- `tb/tb_rv32i.sv` — 레지스터 초기값을 계층 접근으로 주입하고 15개 명령을 실행
+
+### 검증 기록
+- [`versions/CHANGELOG.md`](versions/CHANGELOG.md) — **ALU 버그 3건 발견 → 수정 → 재검증**, 리셋 문제 2건
+
+## 검증 결과
+
+경곗값을 포함한 R-type 15개 명령 시나리오를 작성해 전부 명세와 대조했습니다.
+
+![ALU 검증 결과](docs/wave_alu_results.png)
+
+| reg | 연산 | 결과 | reg | 연산 | 결과 |
+|---|---|---|---|---|---|
+| x8 | ADD `0xFFFFFFFF + 1` | `00000000` | x16 | SRL `>>32` | `ffffffff` |
+| x9 | SUB `0xFFFFFFFF - 1` | `fffffffe` | x17 | SRL `>>31` | `00000001` |
+| x10 | SLL `<<1` | `fffffffe` | x18 | SRA `>>>1` | `ffffffff` |
+| x11 | SLL `<<32` | `ffffffff` | x19 | SRA `>>>32` | `ffffffff` |
+| x12 | SLT `-1 < 0` | `00000001` | x20 | SRA `>>>31` | `ffffffff` |
+| x13 | SLTU `0xFFFFFFFF < 0` | `00000000` | x21 | OR | `ffff55ff` |
+| x14 | XOR | `ff0000ff` | x22 | AND | `00ff5500` |
+| x15 | SRL `>>1` | `7fffffff` | | | |
+
+**15개 전부 RISC-V 명세와 일치합니다.** ADD 가 `0x00000000` 인 것은 정상입니다 —
+`0xFFFFFFFF + 1` 이 33비트가 되면서 상위 1비트가 버려지고, RISC-V 는 정수 오버플로를 예외 없이 wrap 합니다.
+
+시나리오 설계와 명령어 인코딩은 [`versions/CHANGELOG.md`](versions/CHANGELOG.md) 참고.
+
+![명령어 인코딩 표](docs/instruction_encoding_table.png)
+
+## 배운 점
+
+**1. 비트 패턴과 해석은 별개다**
+
+`-1` 은 2의 보수로 `0xFFFFFFFF` 이고, `-32'h01` · `32'hFFFFFFFF` · `-1` · `-32'sh1` 이 전부 같은 비트다.
+하드웨어에는 "음수" 라는 게 없고, **`signed`/`unsigned` 는 연산자가 그 비트를 어떻게 읽을지**를 정할 뿐이다.
+
+```systemverilog
+a = 32'hFFFFFFFF;
+a < 5             // 0   unsigned 해석: 4294967295 < 5
+signed'(a) < 5    // 1   signed 해석:   -1 < 5
+a >>> 1           // 0x7fffffff   a 가 unsigned 라 논리 시프트
+signed'(a) >>> 1  // 0xffffffff   산술 시프트
+```
+
+ALU 버그 3건이 전부 여기서 나왔다. 레지스터에 든 비트는 맞았고 **ALU 가 그 비트를 잘못 읽은 것**이다.
+폭이 달라질 때(12비트 immediate → 32비트)는 비트 자체가 달라지므로, I-type 을 구현할 때 다시 나올 주제다.
+
+**2. 작은 양수만 넣으면 절반의 연산은 검증되지 않는다**
+
+레지스터 초기값이 `x_i = i` 면 전부 작은 양수다. 그 상태로는
+**SLT 와 SLTU 가 같은 결과**, **SRA 와 SRL 이 같은 결과**, 시프트량 32 이상을 못 본다.
+먼저 `SUB` 로 `-1` 을 만들어야 나머지가 드러난다. 이것이 **경곗값 설계**의 핵심이었다.
+
+**3. 조합 경로는 리셋 중에도 살아 있다**
+
+`register_pc` 에는 리셋이 있어 PC 가 0 에 고정되지만, 그 때문에 **같은 명령어가 계속 디코드되고**
+`rf_we = 1` 이 리셋 내내 유지된다. 리셋은 "정지" 가 아니라 "플립플롭 초기화" 일 뿐이다.
+
+![리셋 중 제어 신호](docs/wave_reset_issue.png)
+
+**4. 비트 연산자와 논리 연산자**
+
+`^` `|` `&` 는 **자리별**로 계산하고 결과도 32비트다. 자리올림이 없어 가산기보다 훨씬 작고 빠르다.
+`&&` `||` 로 잘못 쓰면 **1비트 결과**가 나오는데, 32비트에 대입되며 `32'd1` 로 확장돼 **에러 없이 통과**한다.
+반대로 `SLT`/`SLTU` 는 비교 결과 1비트가 `32'd0`/`32'd1` 로 확장되는 것이 명세대로다.
+
+---
+
+- 모듈 중복 확인: [`docs/module_map.md`](../docs/module_map.md)
+- 전체 인덱스: [`README.md`](../README.md)
