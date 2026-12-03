@@ -211,7 +211,6 @@ t=6ns  pc = 00000000   <- 첫 clk 엣지 후
 > 용어 정의와 일반 지식(진법 표기, 인코딩 유도, pseudo-instruction, 어셈블러·툴체인,
 > LUT/Artix-7 자원)은 개인 학습 노트에 따로 정리했다 —
 > [노션: RISC-V / CPU 설계 기초 학습 정리](https://app.notion.com/p/2-1-40d213b592d280b2828ac5208ddd36d6)
-> (비공개 노트일 수 있음)
 
 ### F-1. `instr_addr[31:2]` 는 관점 변환이다
 
