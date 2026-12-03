@@ -60,6 +60,9 @@ instr 00128433
 2. **`x0` 는 저장소를 만들지 않는다** — `register_file[1:31]` 로 선언하고 읽기에서 `(RA == 0) ? 32'd0 : ...`.
    `20261202_dedicated_cpu1` 의 register file 에서 쓴 것과 같은 방식
 3. **PC 는 전용 가산기(`pc_alu`)를 쓴다** — ALU 와 공유하지 않는다. 분기 명령이 들어오면 달라질 부분
+4. **instruction memory 를 조합 읽기로 둔다** — 단일 사이클은 한 클럭 안에 fetch→decode→execute→writeback
+   을 전부 끝내는 것이 전제다. BRAM 은 **동기 읽기(1클럭 지연)** 라 fetch 에 한 클럭이 추가되어 그 전제가
+   깨진다. 그래서 작은 LUT ROM 을 쓴다 — **크기 선택이 아니라 타이밍 제약에서 나온 결정**이다
 
 ## 지원하는 연산 — R-type 10개
 
