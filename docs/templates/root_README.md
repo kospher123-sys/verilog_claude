@@ -1,9 +1,57 @@
-# Verilog / SystemVerilog 설계·검증 포트폴리오
+# Verilog / SystemVerilog 설계 · 검증 포트폴리오
 
-FPGA(Basys-3) 기반 RTL 설계와 SystemVerilog class 기반 테스트벤치 작성 실습 기록입니다.
-날짜별 폴더에 **설계 기획 → 작성 코드 → 수정 이력 → 배운 점** 순으로 정리합니다.
+FPGA(Basys-3) RTL 설계와 SystemVerilog 테스트벤치 작성 기록입니다.
+2026-09 시작, 진행 중 · 실습 폴더 30개 · 제출 과제 18건 · Vivado xsim / VCS · Verdi
 
-## 인덱스
+---
+
+## 대표 작업 4개
+
+### 1. 센서 · UART 통합 시스템 — 최종 프로젝트
+
+스톱워치/시계 + 초음파(HC-SR04) + 온습도(DHT11) + UART 양방향 통신을 **하나의 top module 로 통합**했습니다.
+버튼으로도, UART 명령으로도 같은 기능을 제어합니다. RTL 24개 파일, top 아래 19개 블록.
+
+- 코드와 블록 계층: [`showcase/sensor_uart_system`](showcase/sensor_uart_system/) — 인터페이스 표와 19블록 계층 정리
+- 원본 Vivado 프로젝트: [`20261030_PORJECT_SENSOT_UART`](20261030_PORJECT_SENSOT_UART/)
+- 검증 학습자료 · SR04 시뮬레이션 분석: [`showcase/sensor_uart_system/docs`](showcase/sensor_uart_system/docs/)
+
+### 2. Dedicated CPU — 같은 문제를 세 가지 구조로
+
+`while(a<10){a++; sum+=a;}` 를 전용 하드웨어(제어 FSM + 데이터패스)로 옮기고,
+**레지스터를 어떻게 두는가**를 바꿔가며 세 번 설계했습니다 — 전용 레지스터 2개 → ALU 공유 → register file.
+
+- [`20261201_dedicated_cpu`](20261201_dedicated_cpu/) · [`20261202_dedicated_cpu1`](20261202_dedicated_cpu1/)
+- **검증 기록**: [`versions/CHANGELOG.md`](20261202_dedicated_cpu1/versions/CHANGELOG.md) —
+  자작 버전과 수업 코드를 시뮬레이션으로 비교(55 / 65 / `z`)하고, 버그를 하나씩 고쳐가며
+  **어느 버그가 어느 증상을 만들었는지 분리**한 실험 5단계
+
+### 3. FIFO — RTL 을 직접 설계하고 레퍼런스 모델로 검증
+
+DEPTH 4 FIFO 를 처음부터 작성했습니다. 소프트웨어 큐를 레퍼런스 모델로 두고
+wrap-around · 동시 push/pop · 랜덤 1000회를 대조해 **검사 2542건, 불일치 0건**.
+
+- [`20261110_fifo_sv`](20261110_fifo_sv/)
+- **설계 리뷰**: [`versions/CHANGELOG.md`](20261110_fifo_sv/versions/CHANGELOG.md) —
+  문제점 6건(파라미터 노출, 읽기 타이밍 계약 등)과 `full`(상태) → `ready`(허가) 재설계 계획
+
+### 4. class 기반 테스트벤치 — 수업 코드를 보지 않고 다시 짠 뒤 비교
+
+generator / driver / monitor / scoreboard 구조의 TB 를 **백지에서 다시 작성**하고,
+수업 코드와 한 줄씩 비교해 틀린 이유를 정리했습니다. 단순 오류 목록이 아니라
+**왜 그렇게 생각했는지**와 **고칠 습관**까지 남겼습니다.
+
+- [`20261106_counter_sv/versions/CHANGELOG.md`](20261106_counter_sv/versions/CHANGELOG.md) —
+  변경점 6건이 세 뿌리에서 나왔다는 분석 (선언 ≠ 생성 / 조용히 지나가면 괜찮다 / 장치를 더 두면 안전하다)
+- [`20261105_register8_sv/versions/CHANGELOG.md`](20261105_register8_sv/versions/CHANGELOG.md) —
+  reference model 로 지연을 다루는 방법, `rand` 를 어디에 붙이는가
+
+> 위 CHANGELOG 들은 **"무엇을 만들었다" 보다 "무엇을 틀렸고 왜 그랬는지"** 를 적은 문서입니다.
+> 시간이 하나만 보신다면 2번 또는 4번을 권합니다.
+
+---
+
+## 전체 인덱스
 
 | 날짜 | 폴더 | 주제 | 언어 | 출처 | 상태 | 비고 |
 |---|---|---|---|---|---|---|
