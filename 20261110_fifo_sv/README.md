@@ -28,7 +28,17 @@
 
 ## 검증 결과
 
-<!-- TODO: 파형·콘솔 캡처를 docs/ 에 넣고 아래처럼 임베드
+**레퍼런스 모델 대조 (2026-12-03, iverilog 12.0)** — 소프트웨어 큐를 기준으로 매 사이클 `pop_data`·`full`·`empty` 비교
+
+| 테스트 | 결과 |
+|---|---|
+| 가득 채우기 · 넘치게 push · 전부 빼기 · 빈 상태 pop | 통과 |
+| wrap-around 교대, 동시 push+pop (빈/중간/가득), 랜덤 1000회 | 통과 |
+| **합계** | **검사 2542건, 불일치 0건** |
+
+발견된 문제점 6건과 v2 재설계 계획은 [`versions/CHANGELOG.md`](versions/CHANGELOG.md) 에 있습니다.
+
+<!-- TODO: Vivado 파형 캡처를 docs/ 에 넣고 아래처럼 임베드
 ![파형](docs/wave_01.png)
 -->
 
