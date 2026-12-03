@@ -85,6 +85,7 @@ instr 00128433
 
 ### 검증 기록
 - [`versions/CHANGELOG.md`](versions/CHANGELOG.md) — **ALU 버그 3건 발견 → 수정 → 재검증**, 리셋 문제 2건
+- [`docs/qa_20261203.md`](docs/qa_20261203.md) — 수업 중 질문·정리한 문법·명세 규칙 (signed/unsigned, shift 양 5비트, 극단값 확인 습관)
 
 ## 검증 결과
 
