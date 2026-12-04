@@ -16,12 +16,12 @@ module tb_rv32i ();
         for (i =1; i<32; i++) begin
             DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[i] = i;
         end
-        DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[2] = 32'd31;
-        DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[3] = 32'd32;
-        DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[4] = 32'hffff5555;
-        DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[5] = 32'hffffffff;
-        DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[6] = 32'h00ff55aa;
-        DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[7] = -32'h01;
+        // DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[2] = 32'd31;
+        // DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[3] = 32'd32;
+        // DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[4] = 32'hffff5555;
+        // DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[5] = 32'hffffffff;
+        // DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[6] = 32'h00ff55aa;
+        // DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[7] = -32'h01;
         
     
 
