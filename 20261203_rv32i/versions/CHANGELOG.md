@@ -292,9 +292,15 @@ ADDI 를 추가하면 그 경로가 사라진다. **기각 판단이 맞았다�
 
 가장 적은 비용으로 I-type 을 열 수 있는 지점이다.
 
+> **12/04 갱신 — S-type 작업이 이 중 둘을 대신 만들어줬다.** `imm_extends` 와 `mux_2x1`(`alusrc`)은
+> 형식과 무관한 공용 부품이라 I-type 에서 그대로 쓴다. 대신 `alu_control` 을 4비트로 줄이면서
+> **새 함정이 하나 생겼다**(아래 마지막 항목).
+
 - [ ] opcode `0010011` 디코드 추가 (`control_unit` 의 case 한 줄)
-- [ ] **sign extension** — immediate 가 12비트뿐이라 최상위 비트를 복제해 32비트로 늘려야 한다
-- [ ] ALU B 입력 **mux** — `rdata2` 냐 확장된 immediate 냐
+- [x] **sign extension** — **12/04 S-type 작업에서 `imm_extends` 로 만들어짐.** I-type case 만 추가하면 된다
+- [x] ALU B 입력 **mux** — **12/04 S-type 작업에서 `mux_2x1` + `alusrc` 로 만들어짐.** 그대로 쓴다
+- [ ] `alu_control` 을 I-type 에서는 `{1'b0, funct3}` 로 — **`instr[30]` 이 I-type 에서는 imm 비트다**
+      ([`../docs/qa_20261204_arch.md`](../docs/qa_20261204_arch.md) 5번)
 
 `addi x5, x0, -1` 이면 `imm = 1111_1111_1111` → 부호 확장 → `0xFFFFFFFF`.
 **배운 점 1번(비트 패턴과 해석)이 폭 확장에서 다시 나오는 지점이다** — SRA 부호 확장 버그와 같은 원리다.

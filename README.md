@@ -85,7 +85,7 @@ generator / driver / monitor / scoreboard 구조의 TB 를 **백지에서 다시
 | 2026-11-25 | [`20261125_uvm`](20261125_uvm/) | UART RX UVM TB — analysis_imp_decl, baud 변조(FASTER/NORMAL/SLOWER) 시나리오 | SV | 수업 | 완성 | UVM |
 | 2026-12-01 | [`20261201_dedicated_cpu`](20261201_dedicated_cpu/) | Dedicated CPU — sum(1..10) FSM+datapath 설계 (VCS/Verdi 첫 실습) | SV | 수업 + 자작 | 완성 | UVM |
 | 2026-12-02 | [`20261202_dedicated_cpu1`](20261202_dedicated_cpu1/) | Dedicated CPU v1/v2 — ALU 공유, register file 구조 비교 | SV | 수업 + 자작 | 진행중 | UVM |
-| 2026-12-03 | [`20261203_rv32i`](20261203_rv32i/) | RV32I 단일 사이클 CPU (R-type 10개) — 경곗값 시나리오로 ALU 버그 3건 발견·수정 | SV | 수업 + 자작 | 진행중 | UVM |
+| 2026-12-03 | [`20261203_rv32i`](20261203_rv32i/) | RV32I 단일 사이클 CPU (R-type 10개 + S-type 3개) — ALU 버그 3건 발견·수정, data_mem 자작 2판 비교 | SV | 수업 + 자작 | 진행중 | UVM |
 
 - **출처**: `수업` 강의 중 작성 · `복습` 수업 코드를 보지 않고 백지에서 재작성 · `혼자 연습` 설계 개요만 듣고 직접 설계 · `직접 설계` RTL을 처음부터 작성 · `프로젝트` 제출용 통합 과제
 - **언어**: `V` Verilog · `SV` SystemVerilog
