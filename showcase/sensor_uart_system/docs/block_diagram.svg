@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+<style>
+.b{fill:#fff;stroke:#334155;stroke-width:1.6;rx:6}
+.io{fill:#e8eef7;stroke:#64748b;stroke-width:1.4;rx:14}
+.ctl{fill:#fef3e2;stroke:#c2843a;stroke-width:1.8;rx:6}
+.fn{fill:#eef7f0;stroke:#4a8a5e;stroke-width:1.6;rx:6}
+.out{fill:#f3eaf7;stroke:#8a5ea8;stroke-width:1.6;rx:6}
+.t{font-size:13px;fill:#1e293b}
+.ts{font-size:11px;fill:#475569}
+.tt{font-size:12px;fill:#64748b;font-style:italic}
+.h{font-size:13px;fill:#94a3b8;font-weight:bold;letter-spacing:2px}
+.l{stroke:#64748b;stroke-width:1.5;fill:none;marker-end:url(#a)}
+.lb{stroke:#c2843a;stroke-width:2;fill:none;marker-end:url(#ab);stroke-dasharray:5 3}
+</style>
+<defs>
+<marker id="a" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,9 3.5,0 7" fill="#64748b"/></marker>
+<marker id="ab" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0,9 3.5,0 7" fill="#c2843a"/></marker>
+</defs>
+
+<text class="h" x="40" y="26">입력</text>
+<text class="h" x="250" y="26">정리 · 동기화</text>
+<text class="h" x="505" y="26">제어</text>
+<text class="h" x="735" y="26">기능 블록</text>
+<text class="h" x="1000" y="26">출력</text>
+<line x1="20" y1="36" x2="1160" y2="36" stroke="#e2e8f0" stroke-width="1"/>
+
+<rect class="io" x="20" y="60"  width="100" height="34"/><text class="t" x="40" y="82">SW0~2</text>
+<rect class="io" x="20" y="150" width="100" height="34"/><text class="t" x="29" y="172">btnR/L/U/D</text>
+<rect class="io" x="20" y="250" width="100" height="34"/><text class="t" x="55" y="272">rx</text>
+<rect class="io" x="20" y="430" width="100" height="34"/><text class="t" x="47" y="452">echo</text>
+<rect class="io" x="20" y="530" width="100" height="34"/><text class="t" x="35" y="552">dht11_io</text>
+
+<rect class="b" x="195" y="56"  width="175" height="42"/><text class="t" x="206" y="73">reset_input_filter</text><text class="ts" x="206" y="90">2-FF + 10 ms 안정 판정</text>
+<rect class="b" x="195" y="146" width="175" height="42"/><text class="t" x="206" y="163">btn_debounce ×4</text><text class="ts" x="206" y="180">8비트 SIPO + 엣지 검출</text>
+<rect class="b" x="195" y="236" width="175" height="42"/><text class="t" x="206" y="253">uart_rx</text><text class="ts" x="206" y="270">9600 bps, 16× 오버샘플</text>
+<rect class="b" x="195" y="296" width="175" height="34"/><text class="t" x="206" y="318">RX FIFO (16 B)</text>
+<rect class="b" x="195" y="348" width="175" height="42"/><text class="t" x="206" y="365">ascii_decoder</text><text class="ts" x="206" y="382">수신 바이트 → 명령 펄스</text>
+
+<rect class="ctl" x="440" y="56"  width="185" height="56"/><text class="t" x="451" y="76">active_mode_reg</text><text class="ts" x="451" y="93">스위치 변경 우선</text><text class="ts" x="451" y="106">&gt; UART 1~4 명령</text>
+<rect class="ctl" x="440" y="170" width="185" height="56"/><text class="t" x="451" y="190">integrated_</text><text class="t" x="451" y="206">control_unit</text><text class="ts" x="451" y="221">모드별 명령 분배</text>
+
+<rect class="fn" x="690" y="140" width="190" height="46"/><text class="t" x="701" y="158">control_unit +</text><text class="t" x="701" y="175">stopwatch_datapath</text>
+<rect class="fn" x="690" y="200" width="190" height="46"/><text class="t" x="701" y="218">watch_control_unit +</text><text class="t" x="701" y="235">watch_datapath</text>
+<rect class="fn" x="690" y="410" width="190" height="46"/><text class="t" x="701" y="428">sr04_top</text><text class="ts" x="701" y="445">IDLE/START/WAIT/DIST</text>
+<rect class="fn" x="690" y="510" width="190" height="46"/><text class="t" x="701" y="528">dht11_controller</text><text class="ts" x="701" y="545">8상태 + 단계별 타임아웃</text>
+
+<rect class="out" x="950" y="140" width="180" height="60"/><text class="t" x="961" y="160">FND MUX</text><text class="ts" x="961" y="177">time / sensor / off</text><text class="ts" x="961" y="192">+ blink 오버레이</text>
+<rect class="out" x="950" y="300" width="180" height="46"/><text class="t" x="961" y="318">ascii_sender</text><text class="ts" x="961" y="335">상태 문자열 생성</text>
+<rect class="out" x="950" y="360" width="180" height="34"/><text class="t" x="961" y="382">TX FIFO (4 B) → uart_tx</text>
+
+<rect class="io" x="950" y="230" width="180" height="34"/><text class="t" x="987" y="252">fnd_com / fnd_font</text>
+<rect class="io" x="950" y="420" width="180" height="34"/><text class="t" x="1030" y="442">tx</text>
+<rect class="io" x="950" y="70"  width="180" height="34"/><text class="t" x="1017" y="92">led[2:0]</text>
+
+<rect class="b" x="440" y="560" width="185" height="54" stroke-dasharray="4 3"/><text class="t" x="451" y="580">0.5 s 주기 카운터</text><text class="ts" x="451" y="597">시간 모드에서만</text><text class="ts" x="451" y="609">periodic_status</text>
+
+<path class="l" d="M120 77 H195"/>
+<path class="l" d="M120 167 H195"/>
+<path class="l" d="M120 267 H195"/>
+<path class="l" d="M370 257 H385 V313 H195" marker-end=""/><path class="l" d="M370 313 H195" opacity="0"/>
+<path class="l" d="M282 278 V296"/>
+<path class="l" d="M282 330 V348"/>
+<path class="l" d="M370 77 H440"/>
+<path class="l" d="M370 369 H405 V84 H440"/>
+<path class="l" d="M370 167 H405 V198 H440"/>
+<path class="l" d="M370 369 H405 V198 H440"/>
+<path class="lb" d="M625 84 H655 V163 H690"/>
+<path class="lb" d="M655 84 V223 H690"/>
+<path class="lb" d="M655 84 V170 H940 V170" opacity="0"/>
+<path class="l" d="M625 198 H655 V433 H690"/>
+<path class="l" d="M625 198 H655 V533 H690"/>
+<path class="l" d="M880 163 H915 V170 H950"/>
+<path class="l" d="M880 223 H915 V170 H950"/>
+<path class="l" d="M880 433 H915 V323 H950"/>
+<path class="l" d="M880 533 H915 V323 H950"/>
+<path class="l" d="M1040 200 V230"/>
+<path class="l" d="M1040 346 V360"/>
+<path class="l" d="M1040 394 V420"/>
+<path class="lb" d="M532 56 V46 H1040 V70"/>
+<path class="l" d="M625 587 H915 V330 H950"/>
+<path class="l" d="M120 447 H660 V433 H690"/>
+<path class="l" d="M120 547 H660 V533 H690"/>
+
+<text class="tt" x="640" y="62">active_mode</text>
+<text class="tt" x="690" y="300">↑ 모든 MUX 의 select</text>
+<text class="tt" x="896" y="316">상태 32비트</text>
+</svg>
