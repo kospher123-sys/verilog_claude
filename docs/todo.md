@@ -3,7 +3,7 @@
 각 README · CHANGELOG 의 `<!-- TODO -->` 를 모은 문서입니다. 빈 TODO 는 **바로 위 섹션 제목**으로 분류했습니다.
 **이 파일을 직접 고치지 마세요** — `tools/gen_docs.py` 가 재생성합니다. 원래 파일의 TODO 를 채우면 여기서 사라집니다.
 
-<sub>자동 생성 · 기준일 2026-12-05 · 62곳 / 8종류</sub>
+<sub>자동 생성 · 기준일 2026-12-05 · 63곳 / 9종류</sub>
 
 ## 종류별
 
@@ -21,6 +21,7 @@
 |---|---|
 | ASM 차트 이미지를 docs/ 에 추가 (수업에서 TX 를 ASM 으로 설계한 것 — 2.2 절) | [`20261030_PORJECT_SENSOT_UART/README.md`](../20261030_PORJECT_SENSOT_UART/README.md) |
 | 설계사양_검증계획.md 를 재배치 — 2장(관련 이론)을 뒤로 빼고 "설계 판단(선택지 → 고른 것 → 이유 → 대가)" 을 앞에 둔다 | [`20261030_PORJECT_SENSOT_UART/README.md`](../20261030_PORJECT_SENSOT_UART/README.md) |
+| 이진 -> BCD 변환(Double Dabble) 학습 후 2장에 다시 추가. ascii_sender 의 CONVERT 단계가 쓰는 방식 | [`20261030_PORJECT_SENSOT_UART/README.md`](../20261030_PORJECT_SENSOT_UART/README.md) |
 | Vivado 파형 캡처를 docs/ 에 넣고 아래처럼 임베드 | [`20261110_fifo_sv/README.md`](../20261110_fifo_sv/README.md) |
 | Verdi 파형 캡처를 docs/ 에 추가 (state 전이 + areg_q/sumreg_q 누적) | [`20261201_dedicated_cpu/README.md`](../20261201_dedicated_cpu/README.md) |
 | Verdi 파형 캡처 (register_file 의 ra0/ra1/wa 전환과 rd0/rd1) | [`20261202_dedicated_cpu1/README.md`](../20261202_dedicated_cpu1/README.md) |
