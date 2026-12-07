@@ -444,6 +444,173 @@ rst 풀림    : t=20   <- negedge. 다음 posedge 까지 5ns 여유
 
 ---
 
+## I. I-type · IL-type 추가, VCS 로 환경 이동 (2026-12-07)
+
+오전에 Vivado 로 I-type(연산)과 IL-type(로드)을 붙이고, 오후에 **MobaXterm 으로 원격 서버에
+접속해 VCS + Verdi 로 옮겼다.** 거기서 Vivado 가 잡지 못한 에러가 하나 나왔다.
+파형은 다시 Vivado 로 돌아와서 찍었다.
+
+### I-1. 추가된 것
+
+| | |
+|---|---|
+| `rv32i_pkg` | **별도 파일로 분리** (`rtl/pkg/rv32i_pkg.sv`). `OP_ITYPE`, `OP_ILTYPE`, `iltype_e` 추가 |
+| `data_mem` | 읽기에 `LB`/`LH`/`LW`/`LBU`/`LHU` 5가지 case. **부호 확장은 LB·LH 만** |
+| `control_unit` | `OP_ITYPE`, `OP_ILTYPE` 분기 + `wbsrc` 출력 추가 |
+| `datapath` | `wbsrc` mux — `alu_result` 냐 `drdata` 냐 |
+| `instr_rom` | `[0:15]` → `[0:31]`, 명령 22개 |
+
+### I-2. VCS 에서만 난 에러 — `always_ff` 는 드라이버가 하나여야 한다
+
+![VCS ICPD 에러](../docs/vcs_icpd_error.png)
+
+```
+Error-[ICPD] Illegal combination of drivers
+  Variable "register_file" is driven by an invalid combination of procedural drivers.
+  Variables written on left-hand of "always_ff" cannot be written to
+  by any other processes, including other "always_ff" processes.
+
+  The first driver is at "./tb/tb_rv32i.sv", 17:
+      tb_rv32i.DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[i] = i;
+  The second driver is at "./rtl/rv32i_datapath.sv", 89: always_ff @(posedge clk)
+```
+
+#### 원인
+
+`always_ff` 는 `always` 와 달리 **"이 변수는 이 블록만 쓴다"** 를 컴파일러에게 약속하는 문법이다.
+그런데 `register_file` 을 쓰는 곳이 셋이었다.
+
+```
+1. TB 의 계층 참조    DUT...U_REG_FILE.register_file[i] = i;
+2. 모듈 안 initial    register_file[i] = i;
+3. always_ff          register_file[WA] <= WD;
+```
+
+**`initial` 도 별개의 프로세스**라서 드라이버로 센다.
+
+#### Vivado 에서는 왜 안 났나
+
+**같은 코드가 Vivado xsim 에서는 통과했다.** 12/03~12/04 내내 TB 가 계층 참조로
+`register_file` 을 초기화하고 있었는데 아무 말이 없었다.
+
+> **도구마다 검사 강도가 다르다.** 12/02 에 같은 종류를 한 번 겪었다 —
+> 중복 선언을 VCS 는 `Warning-[IPDW]` 로 넘기고 iverilog 는 에러로 막았다.
+> 그때는 iverilog 가 엄격했고, 이번엔 VCS 가 엄격하다.
+> **"한 시뮬레이터에서 통과" 는 코드가 맞다는 증거가 아니다.**
+
+#### 수정 — 초기화를 `always_ff` 안으로
+
+VCS 쪽은 초기화를 **같은 프로세스 안으로** 옮겨 드라이버를 하나로 만들었다.
+
+```systemverilog
+always_ff @(posedge clk) begin
+    `ifdef VCS
+        if (rst) begin
+            for (int i=1; i<32; i++) register_file[i] <= i;
+            register_file[17] <= -32'd1;
+            register_file[16] <= 32'hff00aa55;
+            register_file[15] <= 32'h80000001;
+        end
+        else
+    `endif
+    if (rf_we) begin
+        if (WA != 0) register_file[WA] <= WD;
+    end
+end
+```
+
+Vivado 쪽은 모듈 레벨 `initial` 을 그대로 쓴다 (`` `ifdef VIVADO ``).
+
+> **대가: 두 시뮬레이터의 초기화 경로가 다르다.**
+> VCS 는 리셋으로, Vivado 는 `initial` 로 같은 값을 넣는다. 지금은 값이 같지만
+> **한쪽만 고치면 조용히 어긋난다.** 그리고 VCS 분기는 D 섹션에서 "하지 말자" 고
+> 결론 낸 **레지스터 파일 리셋** 그 자체다 — `` `ifdef VCS `` 안이라 합성에는 안 가지만,
+> 시뮬레이션용 코드가 설계 의도와 반대 방향인 것은 기억해 둘 지점이다.
+
+- [ ] `register_file.mem` + `$readmemh` 로 두 경로를 하나로 합치기
+      (파일은 이미 만들어 뒀으나 아직 아무도 읽지 않는다)
+
+### I-3. 환경을 옮길 때 걸린 것 3가지
+
+Vivado → VCS → Vivado 로 왕복하면서 매번 손대야 했던 곳이다.
+
+| | 문제 | 왜 |
+|---|---|---|
+| 1 | TB 에 **클럭이 없었다** | `always #5 clk = ~clk;` 가 `` `ifdef VCS `` 안에 있었다 |
+| 2 | `$fsdbDumpfile` / `$fsdbDumpvars` | **Verdi 전용**이라 xsim 에서 에러. `` `ifdef VCS `` 안에 둬야 한다 |
+| 3 | `` `define VCS `` 가 패키지에 박혀 있었다 | Vivado 에서는 `` `define VIVADO `` 로 바꿔야 분기가 맞는다 |
+
+**1번이 가장 찾기 어려웠다** — 컴파일은 되고 파형만 안 나온다.
+클럭 생성은 도구와 무관하므로 `` `ifdef `` 밖에 두는 것이 맞다.
+
+### I-4. 검증 결과 — 22개 전부 명세와 일치
+
+![I-type / IL-type 전체 파형](../docs/wave_itype_full.png)
+
+RISC-V 명세대로 손으로 계산한 값과 RTL 실행 결과가 **전부 같다.**
+
+| 레지스터 | 명령 | 결과 | |
+|---|---|---|---|
+| x18 | `LB  x18, 17(x3)` | `00000014` | 주소 20 |
+| x19 | `LH  x19, 18(x3)` | `00001615` | `mem[21],[22]` = 0x15, 0x16 |
+| x20 | `LW  x20, 19(x3)` | `19181716` | `mem[22..25]` 리틀엔디안 |
+| x21 | `LBU x21, 20(x3)` | `00000017` | 부호 확장 없음 |
+| x22 | `LHU x22, 21(x3)` | `00001918` | |
+| x23 | `ADDI x23, x3, 22` | `00000019` | |
+| x24 | `SLTI  x24, x17, 0` | `00000001` | x17 = −1, **signed** 비교 |
+| x25 | `SLTIU x25, x17, 0` | `00000000` | 같은 값, **unsigned** 비교 |
+| x26 | `XORI x26, x16, -1` | `00ff55aa` | 비트 반전 |
+| x27 | `ORI  x27, x16, -1` | `ffffffff` | |
+| x28 | `ANDI x28, x16, -1` | `ff00aa55` | 그대로 |
+| x29 | `SLLI x29, x15, 5` | `00000020` | |
+| x30 | `SRLI x30, x15, 5` | `04000000` | 0 채움 |
+| x31 | `SRAI x31, x15, 5` | `fc000000` | **부호 채움** |
+
+**x24/x25 와 x30/x31 이 쌍으로 들어간 게 핵심이다.** 같은 입력에 signed 와 unsigned,
+논리 시프트와 산술 시프트를 나란히 넣어서 **12/03 에 잡았던 ALU 버그 3건이 돌아오지 않았는지**
+한 화면에서 확인된다.
+
+#### 처음엔 x30 과 x31 이 같았다
+
+```
+instr_rom[20] = 0x0057DF13     SRLI
+instr_rom[21] = 0x0057DF93     SRLI   <- SRAI 로 쓰려던 것
+```
+
+I-type 에서 **SRAI 는 `imm[11:5] = 0100000`** 이어야 한다. `0x4057DF93` 으로 고쳐
+`fc000000` 이 나왔다. **인코딩 실수였고 RTL 은 정상이었다.**
+
+#### 12/03 에 적어둔 함정은 이미 막혀 있었다
+
+F-4 에서 *"`alu_control` 을 `{funct7[5], funct3}` 로 줄이면 I-type 에서 `instr[30]` 이
+imm 비트라 `ADDI x5,x0,-1` 이 SUB 로 해석된다"* 고 적었는데, control unit 에 이미 처리돼 있었다.
+
+```systemverilog
+OP_ITYPE: begin
+    if (funct3 != 3'b101) alu_control = {1'b0, funct3};       // 상위 비트 0 고정
+    else                  alu_control = {funct7[5], funct3};  // SRLI/SRAI 만 instr[30] 사용
+end
+```
+
+`ADDI x5, x1, -1` → `0x00000000` 로 정상 동작을 확인했다.
+
+### I-5. 메모리 파형
+
+![data_memory](../docs/wave_data_memory.png)
+
+`SW` 가 쓴 `[12]~[15]` 만 바뀐다 (`0c,0d,0e,0f` → `00,00,00,f8`).
+`x11 = 0xf8000000` 이 리틀엔디안으로 분해된 결과다. 로드가 읽는 `[16]~[25]` 는 변하지 않는다.
+
+### I-6. 남은 것
+
+- [ ] `data_mem` 의 빈 인스턴스 정리 — `data_sram U_DATA_SRAM (.clk(), .dwe(), ...)` 가
+      모든 포트 미연결로 들어가 있다. 합성 시 경고
+- [ ] `drdata` 의 LW case 가 `data_memory[daddr+3]` 까지 읽는데 배열은 `[0:63]`.
+      `daddr ≥ 61` 이면 범위 밖
+- [ ] 기대값 자동 판정 — 지금은 22개를 눈으로 대조한다. 명령이 늘면 불가능하다
+
+---
+
 ## E. 보강 시나리오 — 짤 때 볼 것
 
 

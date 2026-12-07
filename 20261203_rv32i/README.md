@@ -77,7 +77,18 @@ instr 00128433
 | OR | 110 | 0000000 | | SLTU | 011 | 0000000 |
 | AND | 111 | 0000000 | | SLL | 001 | 0000000 |
 
-## 지원하는 메모리 명령 — S-type 3개
+## 지원하는 명령
+
+| 형식 | 개수 | 명령 |
+|---|---|---|
+| R-type | 10 | ADD SUB SLL SLT SLTU XOR SRL SRA OR AND |
+| I-type | 9 | ADDI SLTI SLTIU XORI ORI ANDI SLLI SRLI SRAI |
+| IL-type | 5 | LB LH LW LBU LHU |
+| S-type | 3 | SB SH SW |
+
+`SUBI` 는 RV32I 에 없다 — `ADDI` 에 음수 immediate 를 쓴다.
+
+## 메모리 명령 — S-type 3개
 
 | 명령 | funct3 | 쓰는 바이트 수 |
 |---|---|---|
@@ -97,7 +108,8 @@ instr 00128433
 - `rtl/rv32i_control_unit.sv` — opcode 디코드 → `rf_we` · `alusrc` · `alu_control` · `itype` · `dwe`
 - `rtl/rv32i_datapath.sv` — register file, ALU, `imm_extends`, `mux_2x1`, PC
 - `rtl/instruction_mem.sv` — 명령어 ROM (워드 배열)
-- `rtl/data_mem.sv` — 데이터 메모리 (**바이트 배열**)
+- `rtl/data_mem.sv` — 데이터 메모리 (**바이트 배열**), 로드 5종의 폭·부호 확장
+- `rtl/rv32i_pkg.sv` — opcode / R · S · IL-type enum (12/07 에 별도 파일로 분리)
 
 ### Testbench
 - `tb/tb_rv32i.sv`
@@ -126,6 +138,20 @@ instr 00128433
 
 ![명령어 인코딩 표](docs/instruction_encoding_table.png)
 
+### I-type · IL-type 전체 동작
+
+![I-type / IL-type 파형](docs/wave_itype_full.png)
+
+명령 22개가 **RISC-V 명세와 전부 일치**한다. 쌍으로 넣어 비교한 것들:
+
+| 쌍 | 입력 | 결과 | 확인하는 것 |
+|---|---|---|---|
+| `SLTI` / `SLTIU` | x17 = −1, imm 0 | `1` / `0` | signed ↔ unsigned 비교 |
+| `SRLI` / `SRAI` | x15 = `0x80000001`, 5칸 | `04000000` / `fc000000` | 0 채움 ↔ 부호 채움 |
+| `LB` / `LBU` | 같은 주소 | 부호 확장 ↔ 0 확장 | |
+
+**12/03 에 잡은 ALU 버그 3건이 돌아오지 않았는지가 한 화면에서 확인된다.**
+
 ### 데이터 메모리 — SW 한 번이 4칸에 흩어진다
 
 ![SW 데이터 흐름](docs/wave_sw_dataflow.png)
@@ -152,20 +178,29 @@ signed'(a) >>> 1  // 0xffffffff   산술 시프트
 ALU 버그 3건이 전부 여기서 나왔다. 레지스터에 든 비트는 맞았고 **ALU 가 그 비트를 잘못 읽은 것**이다.
 폭이 달라질 때(12비트 immediate → 32비트)는 비트 자체가 달라지므로, I-type 을 구현할 때 다시 나올 주제다.
 
-**2. 작은 양수만 넣으면 절반의 연산은 검증되지 않는다**
+**2. `always_ff` 는 "이 변수는 이 블록만 쓴다" 는 약속이다**
+
+VCS 로 환경을 옮기자 `Error-[ICPD] Illegal combination of drivers` 가 났다.
+TB 가 계층 참조로, 모듈 `initial` 이, `always_ff` 가 — **세 곳이 `register_file` 을 쓰고 있었다.**
+`initial` 도 별개 프로세스라 드라이버로 센다.
+
+**같은 코드가 Vivado xsim 에서는 나흘 내내 통과했다.** 12/02 에 중복 선언을 VCS 는 경고로,
+iverilog 는 에러로 처리한 것과 같은 종류다 — **"한 시뮬레이터에서 통과" 는 맞다는 증거가 아니다.**
+
+**3. 작은 양수만 넣으면 절반의 연산은 검증되지 않는다**
 
 레지스터 초기값이 `x_i = i` 면 전부 작은 양수다. 그 상태로는
 **SLT 와 SLTU 가 같은 결과**, **SRA 와 SRL 이 같은 결과**, 시프트량 32 이상을 못 본다.
 먼저 `SUB` 로 `-1` 을 만들어야 나머지가 드러난다. 이것이 **경곗값 설계**의 핵심이었다.
 
-**3. 조합 경로는 리셋 중에도 살아 있다**
+**4. 조합 경로는 리셋 중에도 살아 있다**
 
 `register_pc` 에는 리셋이 있어 PC 가 0 에 고정되지만, 그 때문에 **같은 명령어가 계속 디코드되고**
 `rf_we = 1` 이 리셋 내내 유지된다. 리셋은 "정지" 가 아니라 "플립플롭 초기화" 일 뿐이다.
 
 ![리셋 중 제어 신호](docs/wave_reset_issue.png)
 
-**4. 비트 연산자와 논리 연산자**
+**5. 비트 연산자와 논리 연산자**
 
 `^` `|` `&` 는 **자리별**로 계산하고 결과도 32비트다. 자리올림이 없어 가산기보다 훨씬 작고 빠르다.
 `&&` `||` 로 잘못 쓰면 **1비트 결과**가 나오는데, 32비트에 대입되며 `32'd1` 로 확장돼 **에러 없이 통과**한다.

@@ -4,7 +4,7 @@ module instruction_mem (
     output logic [31:0] instr
 );
 
-    logic [31:0] instr_rom[0:15];       //테스트에 용이, 데이터 저장에 용이 하기 위해  word 얼라인 ㅅ가용
+    logic [31:0] instr_rom[0:31];       //테스트에 용이, 데이터 저장에 용이 하기 위해  word 얼라인 ㅅ가용
 
     initial begin
         // for testbench sttimulus
@@ -28,23 +28,25 @@ module instruction_mem (
         instr_rom[5] = 32'h40225633;
         // M[x3 + 9] =x11, mem_addr = 12
         instr_rom[6] = 32'h00b1a4a3;
+        // rd(x12) = M[rs1(x3)+imm(9)][0:31]
+        instr_rom[7] = 32'h0091a603;
 
-        // x7 = x5 ㅁ x6
-        // instr_rom[ 0] = 32'h00128433;   // ADD  x8,  x5, x1    0xFFFFFFFF + 1
-        // instr_rom[ 1] = 32'h401284b3;   // SUB  x9,  x5, x1    0xFFFFFFFF - 1
-        // instr_rom[ 2] = 32'h00129533;   // SLL  x10, x5, x1              << 1
-        // instr_rom[ 3] = 32'h003295b3;   // SLL  x11, x5, x3              << 32
-        // instr_rom[ 4] = 32'h0003a633;   // SLT  x12, x7, x0    -1 < 0
-        // instr_rom[ 5] = 32'h0003b6b3;   // SLTU x13, x7, x0    0xFFFFFFFF < 0
-        // instr_rom[ 6] = 32'h00434733;   // XOR  x14, x6, x4
-        // instr_rom[ 7] = 32'h0012d7b3;   // SRL  x15, x5, x1              >> 1
-        // instr_rom[ 8] = 32'h0032d833;   // SRL  x16, x5, x3              >> 32
-        // instr_rom[ 9] = 32'h0022d8b3;   // SRL  x17, x5, x2              >> 31
-        // instr_rom[10] = 32'h4012d933;   // SRA  x18, x5, x1              >>> 1
-        // instr_rom[11] = 32'h4032d9b3;   // SRA  x19, x5, x3              >>> 32
-        // instr_rom[12] = 32'h4022da33;   // SRA  x20, x5, x2              >>> 31
-        // instr_rom[13] = 32'h00436ab3;   // OR   x21, x6, x4
-        // instr_rom[14] = 32'h00437b33;   // AND  x22, x6, x4
+        instr_rom[8] = 32'h01118903;
+        instr_rom[9] = 32'h01219983;
+        instr_rom[10] = 32'h0131AA03;
+        instr_rom[11] = 32'h0141CA83;
+        instr_rom[12] = 32'h0151DB03;
+        instr_rom[13] = 32'h01618B93;
+        instr_rom[14] = 32'h0008AC13;
+        instr_rom[15] = 32'h0008BC93;
+        instr_rom[16] = 32'hFFF84D13;
+        instr_rom[17] = 32'hFFF86D93;
+        instr_rom[18] = 32'hFFF87E13;
+        instr_rom[19] = 32'h00579E93;
+        instr_rom[20] = 32'h0057DF13;
+        instr_rom[21] = 32'h4057DF93;
+
+    
     end
 
     assign instr = instr_rom[instr_addr[31:2]];     // lsb 2비트를 버려서  나누기 4

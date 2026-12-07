@@ -9,13 +9,15 @@ module rv32i_datapath (
     input  logic        rf_we,
     input  logic        alusrc,
     input  logic [ 3:0] alu_control,
+    input  logic        wbsrc,
+    input  logic [31:0] drdata,
     output logic [31:0] daddr,
     output logic [31:0] dwdata,
     output logic [31:0] pc
 );
 
     logic [31:0] RD1, RD2;
-    logic [31:0] alu_result, imm_ext, alusrc_mux;
+    logic [31:0] alu_result, imm_ext, alusrc_mux, wb_mux;
 
     rtype_e rtype_dbg;
     assign rtype_dbg = rtype_e'(alu_control);
@@ -28,7 +30,7 @@ module rv32i_datapath (
         .RA1(instr[19:15]),
         .RA2(instr[24:20]),
         .WA (instr[11:7]),
-        .WD (alu_result),
+        .WD (wb_mux),
         .RD1(RD1),
         .RD2(RD2)
     );
@@ -52,12 +54,20 @@ module rv32i_datapath (
         .alu_result (alu_result)
     );
 
+    mux_wb U_MUX_WB (
+        .sel    (wbsrc),
+        .in0    (alu_result),
+        .in1    (drdata),
+        .mux_out(wb_mux)
+    );
+
     program_counter U_PROGRAM_COUNTER (.*);
 
 endmodule
 
 module register_file (
     input  logic        clk,
+    input  logic        rst,
     input  logic        rf_we,
     input  logic [ 4:0] RA1,
     input  logic [ 4:0] RA2,
@@ -69,17 +79,36 @@ module register_file (
 
     logic [31:0] register_file[1:31];
 
-    // // To initial for trestbench
-    // integer i;
-    // initial begin
-    //     for (i =1; i<32; i++) begin
-    //         register_file[i] = i;
-    //     end
-    // end
+     // To initial for trestbench
+		 `ifdef SIM_DEBUG		// for simulation
+			 `ifdef VIVADO
+				initial begin
+					   for (int i =1; i<32; i++) begin
+				         register_file[i] = i;
+				    end
+                    register_file[17] = -32'd1;
+                    register_file[16] = 32'hff00aa55;
+                    register_file[15] = 32'h80000001;
+				end
+			`endif
+		`endif
 
     always_ff @(posedge clk) begin
+			`ifdef VCS
+				if(rst) begin
+					for (int i=1; i<32;i++) register_file[i] <= i;
+                    register_file[17] <= -32'd1;
+                    register_file[16] <= 32'hff00aa55;
+                    register_file[15] <= 32'h80000001;
+				end
+				else
+				`endif
+                
+
         if (rf_we) begin
+					if(WA!=0)begin
             register_file[WA] <= WD;
+					end
         end
     end
 
@@ -141,16 +170,10 @@ module imm_extends (
             OP_STYPE: begin
                 imm_ext = {{20{instr[31]}}, instr[31:25], instr[11:7]};
             end
-            // OP_RTYPE : begin
-
-            //     end
+            OP_ILTYPE, OP_ITYPE: begin
+                imm_ext = {{20{instr[31]}}, instr[31:20]};
+            end
             // OP_BTYPE : begin
-
-            //     end
-            // OP_ILTYPE: begin
-
-            //     end
-            // OP_ITYPE : begin
 
             //     end
         endcase
@@ -165,6 +188,22 @@ module mux_2x1 (
 );
 
     assign mux_out = (sel) ? in1 : in0;
+endmodule
+
+module mux_wb (
+    input  logic        sel,
+    input  logic [31:0] in0,
+    input  logic [31:0] in1,
+    output logic [31:0] mux_out
+);
+
+    always_comb begin
+        mux_out = 32'd0;
+        case (sel)
+            1'b0: mux_out = in0;
+            1'b1: mux_out = in1;
+        endcase
+    end
 
 endmodule
 
