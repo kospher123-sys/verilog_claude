@@ -459,6 +459,26 @@ rst 풀림    : t=20   <- negedge. 다음 posedge 까지 5ns 여유
 | `control_unit` | `OP_ITYPE`, `OP_ILTYPE` 분기 + `wbsrc` 출력 추가 |
 | `datapath` | `wbsrc` mux — `alu_result` 냐 `drdata` 냐 |
 | `instr_rom` | `[0:15]` → `[0:31]`, 명령 22개 |
+| `makefile` | VCS 컴파일 · `simv` 실행 · Verdi 기동. **패키지를 먼저 컴파일**하도록 파일 목록을 만든다 |
+| `register_file.mem` | 레지스터 초깃값 31줄. **아직 `$readmemh` 로 읽는 곳이 없다** |
+
+#### 패키지를 먼저 컴파일해야 한다
+
+```makefile
+generate_f:
+	find -path $(PKGSRC) -name "*.sv" -print > pkg.f        # 패키지만 먼저
+	cat pkg.f > files.f
+	find $(SRC_ex) $(SRC_tb) -prune -path $(PKGSRC) -o -name "*.sv" -print >> files.f
+
+comp: generate_f
+	vcs $(VCS_OPT) -f files.f -o simv
+```
+
+`rv32i_pkg` 를 별도 파일로 뺐으므로 **컴파일 순서가 중요해졌다.** `files.f` 의 첫 줄이
+패키지가 되도록 `pkg.f` 를 먼저 만들어 붙인다.
+
+Vivado 는 Add Sources 로 추가하면 순서를 알아서 잡지만, **파일 하나만 추가하면
+`rv32i_pkg` 를 못 찾는다는 에러가 난다.**
 
 ### I-2. VCS 에서만 난 에러 — `always_ff` 는 드라이버가 하나여야 한다
 

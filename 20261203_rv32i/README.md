@@ -114,6 +114,11 @@ instr 00128433
 ### Testbench
 - `tb/tb_rv32i.sv`
 
+### 빌드
+- `makefile` — VCS 컴파일 · `simv` 실행 · Verdi 기동 (원격 서버용).
+  `rv32i_pkg.sv` 를 먼저 컴파일하도록 파일 목록을 만든다
+- `rtl/register_file.mem` — 레지스터 초깃값 (아직 미사용)
+
 ## 검증 결과
 
 경곗값을 포함한 R-type 15개 명령 시나리오를 작성해 전부 명세와 대조했습니다.
