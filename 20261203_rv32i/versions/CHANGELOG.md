@@ -530,18 +530,13 @@ Vivado 쪽은 모듈 레벨 `initial` 을 그대로 쓴다 (`` `ifdef VIVADO ``)
 - [ ] `register_file.mem` + `$readmemh` 로 두 경로를 하나로 합치기
       (파일은 이미 만들어 뒀으나 아직 아무도 읽지 않는다)
 
-### I-3. 환경을 옮길 때 걸린 것 3가지
+### I-3. 환경을 옮길 때 고친 것 3가지
 
-Vivado → VCS → Vivado 로 왕복하면서 매번 손대야 했던 곳이다.
-
-| | 문제 | 왜 |
-|---|---|---|
-| 1 | TB 에 **클럭이 없었다** | `always #5 clk = ~clk;` 가 `` `ifdef VCS `` 안에 있었다 |
-| 2 | `$fsdbDumpfile` / `$fsdbDumpvars` | **Verdi 전용**이라 xsim 에서 에러. `` `ifdef VCS `` 안에 둬야 한다 |
-| 3 | `` `define VCS `` 가 패키지에 박혀 있었다 | Vivado 에서는 `` `define VIVADO `` 로 바꿔야 분기가 맞는다 |
-
-**1번이 가장 찾기 어려웠다** — 컴파일은 되고 파형만 안 나온다.
-클럭 생성은 도구와 무관하므로 `` `ifdef `` 밖에 두는 것이 맞다.
+| 문제 | 해결 |
+|---|---|
+| 컴파일은 되는데 파형이 안 나옴 — TB 에 클럭이 없었다 | `always #5 clk = ~clk;` 를 `` `ifdef VCS `` **밖으로** 꺼냈다 |
+| xsim 이 `$fsdbDumpfile` / `$fsdbDumpvars` 에서 에러 | Verdi 전용이므로 `` `ifdef VCS `` **안에** 뒀다 |
+| 패키지에 `` `define VCS `` 가 박혀 있어 Vivado 분기가 안 잡힘 | `rv32i_pkg.sv` 에서 `` `define VIVADO `` 로 바꿨다 |
 
 ### I-4. 검증 결과 — 22개 전부 명세와 일치
 
