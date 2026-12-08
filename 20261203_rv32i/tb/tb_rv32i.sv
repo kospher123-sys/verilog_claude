@@ -9,9 +9,9 @@ module tb_rv32i ();
 
     rv32i_top DUT (.*);
 
-		always #5 clk = ~clk;
-	
 		`ifdef VCS
+		  always #5 clk = ~clk;
+	
 			initial begin
 				$fsdbDumpfile("wave.fsdb");
 				$fsdbDumpvars(0);
@@ -33,11 +33,11 @@ module tb_rv32i ();
         // DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[6] = 32'h00ff55aa;
         // DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[7] = -32'h01;
         
-        for (i =1; i<32; i++) begin
-            DUT.U_DATA_MEM.data_memory[i] = i ;
-        end
+        //for (i =1; i<32; i++) begin
+        //    DUT.U_DATA_MEM.data_memory[i] = i;
+        //end
 
-        #250;
+        #200;
 
         $finish;
     end

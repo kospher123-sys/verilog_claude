@@ -16,9 +16,10 @@ module rv32i_cpu
 );
 
     logic       rf_we;
+    logic       branch;
     logic [3:0] alu_control;
     logic       alusrc;
-    logic       wbsrc;
+    logic [1:0] wbsrc;
 
 
 

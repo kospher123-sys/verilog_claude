@@ -7,10 +7,13 @@ module rv32i_datapath (
     input  logic        rst,
     input  logic [31:0] instr,
     input  logic        rf_we,
+    input  logic        branch,
     input  logic        alusrc,
     input  logic [ 3:0] alu_control,
-    input  logic        wbsrc,
+    input  logic [ 2:0]  wbsrc,
     input  logic [31:0] drdata,
+		input  logic				jal,
+		input  logic				jalr,
     output logic [31:0] daddr,
     output logic [31:0] dwdata,
     output logic [31:0] pc
@@ -18,9 +21,8 @@ module rv32i_datapath (
 
     logic [31:0] RD1, RD2;
     logic [31:0] alu_result, imm_ext, alusrc_mux, wb_mux;
-
-    rtype_e rtype_dbg;
-    assign rtype_dbg = rtype_e'(alu_control);
+    logic [31:0] pc_imm, pc_4;
+    logic b_taken;
 
     assign daddr = alu_result;
     assign dwdata = RD2;
@@ -51,6 +53,7 @@ module rv32i_datapath (
         .in1        (RD1),
         .in2        (alusrc_mux),
         .alu_control(alu_control),
+        .b_taken    (b_taken),
         .alu_result (alu_result)
     );
 
@@ -58,10 +61,23 @@ module rv32i_datapath (
         .sel    (wbsrc),
         .in0    (alu_result),
         .in1    (drdata),
+        .in2    (imm_ext),
+        .in3    (pc_imm),
+        .in4    (pc_4),
         .mux_out(wb_mux)
     );
 
-    program_counter U_PROGRAM_COUNTER (.*);
+    program_counter U_PROGRAM_COUNTER (
+        .*,
+        .b_taken(b_taken),
+        .branch (branch),
+				.jal    (jal),
+				.jalr   (jalr),
+				.rd1    (RD1),
+        .pc_imm (pc_imm),
+				.pc_4		(pc_4),
+        .imm_ext(imm_ext)
+    );
 
 endmodule
 
@@ -80,35 +96,32 @@ module register_file (
     logic [31:0] register_file[1:31];
 
      // To initial for trestbench
-		 `ifdef SIM_DEBUG		// for simulation
-			 `ifdef VIVADO
-				initial begin
-					   for (int i =1; i<32; i++) begin
-				         register_file[i] = i;
-				    end
-                    register_file[17] = -32'd1;
-                    register_file[16] = 32'hff00aa55;
-                    register_file[15] = 32'h80000001;
-				end
-			`endif
-		`endif
+                 `ifdef SIM_DEBUG               // for simulation
+                         `ifdef VIVADO
+                                integer i;
+                                initial begin
+                                           for (i =1; i<32; i++) begin
+                                         register_file[i] = i;
+                                    end
+                                end
+                        `endif
+                `endif
 
     always_ff @(posedge clk) begin
-			`ifdef VCS
-				if(rst) begin
-					for (int i=1; i<32;i++) register_file[i] <= i;
-                    register_file[17] <= -32'd1;
-                    register_file[16] <= 32'hff00aa55;
-                    register_file[15] <= 32'h80000001;
-				end
-				else
-				`endif
-                
+        `ifdef VCS
+            if(rst) begin
+                for (int i=1; i<32;i++) register_file[i] <= i;
+                register_file[17] <= -32'd1;
+                register_file[16] <= 32'hff00aa55;
+                register_file[15] <= 32'h80000001;
+            end
+            else
+        `endif
 
         if (rf_we) begin
-					if(WA!=0)begin
+            if(WA!=0)begin
             register_file[WA] <= WD;
-					end
+            end
         end
     end
 
@@ -119,7 +132,8 @@ endmodule
 module alu (
     input logic [31:0] in1,
     input logic [31:0] in2,
-    input  logic [ 3:0] alu_control,    //왜 10ㅂ비트를 쓸까? -> funct3 +  funct7
+    input  logic [ 3:0] alu_control,    //    10                   ? -> funct3 +  funct7
+    output logic                            b_taken,
     output logic [31:0] alu_result
 );
     always_comb begin
@@ -142,7 +156,7 @@ module alu (
                 alu_result = in1 & in2;
             end
             SLL: begin  //SHIFT LEFT LOGICAL
-                alu_result = in1 << in2[4:0];   //  시프트의 양값은 모든 비트를 쓰 지않음 32를 채울수있는 하위 5비트만 사용
+                alu_result = in1 << in2[4:0];   //                                                        32                           5                
             end
             SRL: begin  // SHIFT RIGHT LOGICAL
                 alu_result = in1 >> in2[4:0];
@@ -158,6 +172,38 @@ module alu (
             end
         endcase
     end
+
+    always_comb begin
+    b_taken = 1'b0;
+        case (alu_control[2:0])
+            BEQ : begin
+                if(in1 == in2) b_taken = 1'b1;
+                else b_taken = 1'b0;
+            end
+            BNE : begin
+                if(in1 != in2) b_taken = 1'b1;
+                else b_taken = 1'b0;
+            end
+            BLT : begin
+                if(signed'(in1) <= signed'(in2)) b_taken = 1'b1;
+                else b_taken = 1'b0;
+            end
+            BGE : begin
+                if(signed'(in1) >= signed'(in2)) b_taken = 1'b1;
+                else b_taken = 1'b0;
+            end
+            BLTU: begin
+                if(in1 <= in2) b_taken = 1'b1;
+                else b_taken = 1'b0;
+            end
+            BGEU: begin
+                if(in1 >= in2) b_taken = 1'b1;
+                else b_taken = 1'b0;
+            end
+        endcase
+    end
+
+
 endmodule
 
 module imm_extends (
@@ -170,12 +216,18 @@ module imm_extends (
             OP_STYPE: begin
                 imm_ext = {{20{instr[31]}}, instr[31:25], instr[11:7]};
             end
-            OP_ILTYPE, OP_ITYPE: begin
+            OP_ILTYPE, OP_ITYPE, OP_JLTYPE: begin
                 imm_ext = {{20{instr[31]}}, instr[31:20]};
             end
-            // OP_BTYPE : begin
-
-            //     end
+            OP_BTYPE : begin
+                imm_ext = {{20{instr[31]}}, instr[7], instr[30:25], instr[11:8], 1'b0};
+            end
+            OP_ULTYPE, OP_UATYPE : begin
+                imm_ext = {{instr[31:12]},12'b0};
+            end
+						OP_JTYPE ; begin
+								imm_ext = {{12{instr[31]}},instr[31],instr[19:12],instr[20],instr[30:21],1'b0};//i think instr[31]is needed but he doest
+						end
         endcase
     end
 endmodule
@@ -191,17 +243,23 @@ module mux_2x1 (
 endmodule
 
 module mux_wb (
-    input  logic        sel,
+    input  logic [ 2:0] sel,
     input  logic [31:0] in0,
     input  logic [31:0] in1,
+    input  logic [31:0] in2,
+    input  logic [31:0] in3,
+    input  logic [31:0] in4,
     output logic [31:0] mux_out
 );
 
     always_comb begin
         mux_out = 32'd0;
         case (sel)
-            1'b0: mux_out = in0;
-            1'b1: mux_out = in1;
+            3'b000: mux_out = in0;
+            3'b001: mux_out = in1;
+            3'b010: mux_out = in2;
+            3'b011: mux_out = in3;
+            3'b100: mux_out = in4;
         endcase
     end
 
@@ -211,15 +269,44 @@ endmodule
 module program_counter (
     input  logic        clk,
     input  logic        rst,
+    input  logic        b_taken,
+    input  logic        branch,
+		input  logic				jal,
+		input  logic				jalr,
+		input  logic [31:0] rd1,
+    input  logic [31:0] imm_ext,
+		output logic [31:0]	pc_4,
+    output logic [31:0] pc_imm,
     output logic [31:0] pc
 );
 
+    logic [31:0] pc_jalr;
     logic [31:0] pc_next;
 
-    pc_alu U_PC_ALU (
+    mux_2x1 U_PC_JAL_MUX(
+				.sel		 (jalr)
+        .in0     (pc),
+        .in1     (rd1),
+        .mux_out (pc_jalr)
+    );
+
+    pc_alu U_PC_IMM (
+        .in1      (pc_jalr),
+        .in2      (imm_ext),
+        .pc_result(pc_imm)
+    );
+
+    pc_alu U_PC_4 (
         .in1      (pc),
         .in2      (32'd4),
-        .pc_result(pc_next)
+        .pc_result(pc_4)
+    );
+
+    mux_2x1 U_PCSRC_MUX(
+        .sel     ((b_taken & branch)|jal),
+        .in0     (pc_4),
+        .in1     (pc_imm),
+        .mux_out (pc_next)
     );
 
     register_pc U_REGISTER_PC (

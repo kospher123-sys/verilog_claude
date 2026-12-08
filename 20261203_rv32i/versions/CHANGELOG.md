@@ -626,6 +626,124 @@ end
 
 ---
 
+## J. B-type · U-type 추가, J-type 작업 중 (2026-12-08)
+
+분기(B-type)와 상위 immediate(U-type)를 붙여 시뮬레이션까지 돌렸고,
+점프(J-type)는 **작업 중에 수업이 끝났다.**
+
+### J-1. 추가된 것
+
+| 형식 | opcode | 명령 | 상태 |
+|---|---|---|---|
+| B-type | `110_0011` | BEQ BNE BLT BGE BLTU BGEU | **시뮬레이션 완료** (BEQ · BNE) |
+| U-type (LUI) | `011_0111` | LUI | 구현 |
+| U-type (AUIPC) | `001_0111` | AUIPC | 구현 |
+| J-type (JAL) | `110_1111` | JAL | **작업 중** |
+| J-type (JALR) | `110_0111` | JALR | **작업 중** |
+
+`rv32i_pkg` 에 `btype_e` enum 과 opcode 5개가 추가됐다.
+
+#### 데이터패스가 커진 지점 세 군데
+
+**1. PC 경로에 덧셈기와 mux 가 늘었다**
+
+```
+            ┌─ pc_jalr ─┐
+pc ─────────┤  (jalr)   ├─→ pc_alu ─→ pc_imm ─┐
+rd1 ────────┘                                  ├─ mux ─→ pc_next
+pc ──→ pc_alu(+4) ─→ pc_4 ─────────────────────┘
+                        sel = (b_taken & branch) | jal
+```
+
+**메인 ALU 는 같은 클럭에 비교에 쓰이므로 `pc_alu` 를 따로 둔다** — 12/03 설계 판단 3번
+("PC 는 전용 가산기를 쓴다")이 분기에서 확장된 모습이다.
+
+**2. `b_taken` — datapath 에서 control 로 올라가는 첫 신호**
+
+ALU 가 비교 결과를 내고 제어부가 그걸로 PC 를 고른다.
+지금까지 제어 신호는 **control → datapath 한 방향**이었는데, 여기서 처음 역방향이 생겼다.
+
+**3. 쓰기 소스가 2개 → 5개**
+
+`mux_wb` 로 바뀌면서 `wbsrc` 가 1비트에서 3비트가 됐다.
+
+| `wbsrc` | 값 | 쓰는 명령 |
+|---|---|---|
+| `000` | `alu_result` | R · I · S |
+| `001` | `drdata` | IL (로드) |
+| `010` | `imm_ext` | LUI |
+| `011` | `pc_imm` | AUIPC |
+| `100` | `pc_4` | JAL · JALR |
+
+**AUIPC 와 JAL 이 같은 `pc_alu` 결과를 쓰지만 목적이 다르다** — AUIPC 는 `pc+imm` 을
+레지스터에 쓰고, JAL 은 그 값을 PC 로 보내면서 `pc+4` 를 레지스터에 쓴다.
+
+### J-2. B-type 시뮬레이션
+
+![B-type BEQ / BNE 파형](../docs/wave_btype_beq_bne.png)
+
+```systemverilog
+instr_rom[10] = 32'hfe320ce3;   // if (x4 == x3) pc += -8
+instr_rom[11] = 32'hfe321ae3;   // if (x4 != x3) pc += -12
+```
+
+**둘 다 음수 offset 으로 넣어 뒤로 분기**시켰다. B-type immediate 는 비트가 흩어져 있고
+최하위 비트가 항상 0 이라, 부호 확장과 재조립이 맞는지 보는 자리다.
+
+```systemverilog
+OP_BTYPE: imm_ext = {{20{instr[31]}}, instr[7], instr[30:25], instr[11:8], 1'b0};
+```
+
+### J-3. J-type — 작업 중인 지점
+
+수업이 끝난 시점의 상태다. **아직 컴파일되지 않는다.**
+
+| 위치 | 상태 |
+|---|---|
+| `imm_extends` 의 `OP_JTYPE` | `OP_JTYPE ; begin` — 콜론이 아니라 세미콜론 |
+| `program_counter` 의 `U_PC_JAL_MUX` | `.sel (jalr)` 뒤에 쉼표 없음 |
+
+J-type immediate 에 본인이 남긴 주석:
+
+```systemverilog
+imm_ext = {{12{instr[31]}}, instr[31], instr[19:12], instr[20], instr[30:21], 1'b0};
+//        i think instr[31] is needed but he doesnt
+```
+
+> **확인할 것:** J-type offset 은 21비트(`imm[20:1]`, 최하위 0)다.
+> 부호 확장이 12비트면 12+1+8+1+10+1 = 33비트가 된다. 11비트여야 32비트다.
+> 수업 판과 다른 이유를 비트 수로 확인해볼 것.
+
+- [ ] `OP_JTYPE ;` → `:` 수정
+- [ ] `U_PC_JAL_MUX` 의 `.sel` 뒤 쉼표
+- [ ] J-type imm 폭 재확인 (33비트 vs 32비트)
+- [ ] JAL / JALR 시뮬레이션 파형 — **다음 날 촬영 예정**
+
+### J-4. 한글 주석이 소실됐다
+
+원격 서버를 오가면서 **파일이 UTF-8 → ASCII 로 바뀌어 한글 주석이 공백이 됐다.**
+
+```
+어제 (레포)   logic [31:0] instr_rom[0:31];  //테스트에 용이, 데이터 저장에 용이 ...
+오늘          logic [31:0] instr_rom[0:15];  //
+```
+
+`instruction_mem.sv` 2줄, `rv32i_datapath.sv` 2줄. `data_mem.sv` 만 UTF-8 로 남았다.
+
+> 코드는 멀쩡하고 **주석만 사라져서 눈치채기 어렵다.**
+> 영문 주석으로 쓰거나, 편집기 인코딩을 UTF-8 로 고정해야 한다.
+
+- [ ] 소실된 주석 복구 (어제 커밋에서 가져올 수 있음)
+
+### J-5. 다른 변화
+
+- `instr_rom` 이 `[0:31]` → `[0:15]` 로, 명령 22개 → 12개로 줄었다.
+  **12/03~12/07 의 I/IL-type 검증 시나리오가 빠졌다** — 어제 "쌍으로 배치해 회귀를 확인한다"
+  고 적은 그 자극이다
+- `` `define VIVADO `` → `` `define VCS `` (원격 서버 작업)
+
+---
+
 ## E. 보강 시나리오 — 짤 때 볼 것
 
 
