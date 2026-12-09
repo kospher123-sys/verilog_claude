@@ -19,8 +19,8 @@ module rv32i_cpu
     logic       branch;
     logic [3:0] alu_control;
     logic       alusrc;
-    logic [1:0] wbsrc;
-
+    logic [2:0] wbsrc;
+		logic				jal,jalr;
 
 
     rv32i_control_unit U_RC32I_CONTROL_UNIT (

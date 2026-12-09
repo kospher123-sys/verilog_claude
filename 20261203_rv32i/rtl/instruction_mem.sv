@@ -4,9 +4,10 @@ module instruction_mem (
     output logic [31:0] instr
 );
 
-    logic [31:0] instr_rom[0:15];       //                   ,                                           word                    
+    logic [31:0] instr_rom[0:63];
 
     initial begin
+			`ifdef SIM_DEBUG
         // for testbench sttimulus
         // instruction
         // R-type
@@ -34,13 +35,22 @@ module instruction_mem (
         instr_rom[8] = 32'h12345737;
         // auipc : x15= pc + 0x2000_1
         instr_rom[9] = 32'h20001797;
+        // jal x1, 8
+        instr_rom[10] = 32'h008000ef;
+        // NOP : addi x0, x0, 0
+        instr_rom[11] = 32'h00000013;
+        // NOP : addi x0, x0, 0
+        instr_rom[12] = 32'h00000013;
+
+
         // if(x4 == x3) pc += -8
-        instr_rom[10] = 32'hfe320ce3;
+        instr_rom[13] = 32'hfe320ce3;
         // if( x4 != x3) pc += -12
-        instr_rom[11] = 32'hfe321ae3;
-
-
-    
+        instr_rom[14] = 32'hfe321ae3;
+			`endif
+			`ifdef SIM_ROM
+				$readmemh("./rtl/rv32i_instr.rom",instr_rom);
+			`endif
     end
 
     assign instr = instr_rom[instr_addr[31:2]];     // lsb 2                               4

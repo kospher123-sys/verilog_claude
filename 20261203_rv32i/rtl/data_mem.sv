@@ -10,7 +10,7 @@ module data_mem #(
     output logic [31:0] drdata
 );
 
-    logic [7:0] data_memory[0:63];
+    logic [7:0] data_memory[0:255];
 
     data_sram U_DATA_SRAM (
         .clk(),
@@ -72,7 +72,7 @@ module data_mem #(
         endcase
     end
 endmodule
-// 블럭 램
+//           
 module data_sram #(
     parameter DEPTH = 256
 ) (
@@ -83,6 +83,6 @@ module data_sram #(
     input  logic [31:0] dwdata,
     output logic [31:0] drdata
 );
-    logic [7:0] data_memory[0:63];
+    logic [7:0] data_memory[0:255];
 
 endmodule

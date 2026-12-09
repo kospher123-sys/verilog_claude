@@ -1,8 +1,10 @@
 
 package rv32i_pkg;
 
-    `define SIM_DEBUG
-		`define VCS
+    //`define SIM_DEBUG
+    `define SIGNAL_DEBUG
+                `define SIM_ROM
+                `define VCS
 
     // OPCODE
     typedef enum logic [6:0] {
@@ -11,10 +13,10 @@ package rv32i_pkg;
         OP_STYPE  = 7'b010_0011,
         OP_ILTYPE = 7'b000_0011,
         OP_ITYPE  = 7'b001_0011,
-				OP_ULTYPE	=	7'b011_0111,
-				OP_UATYPE	=	7'b001_0111,
-				OP_JTYPE  = 7'b110_1111,
-				OP_JLTYPE = 7'b110_0111
+                                OP_ULTYPE       =       7'b011_0111,
+                                OP_UATYPE       =       7'b001_0111,
+                                OP_JTYPE  = 7'b110_1111,
+                                OP_JLTYPE = 7'b110_0111
     } opcode_e;
     // R-TYPE, I-TYPE
     typedef enum logic [3:0] {
@@ -42,12 +44,12 @@ package rv32i_pkg;
         LBU = 3'b100,
         LHU = 3'b101
     } iltype_e;
-		typedef  enum logic [2:0] {
+                typedef  enum logic [2:0] {
         BEQ  = 3'b000,
         BNE  = 3'b001,
         BLT  = 3'b100,
         BGE  = 3'b101,
-				BLTU = 3'b110,
-        BGEU = 3'b111	
-		} btype_e;
+                                BLTU = 3'b110,
+        BGEU = 3'b111   
+                } btype_e;
 endpackage

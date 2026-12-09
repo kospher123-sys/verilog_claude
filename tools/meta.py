@@ -29,7 +29,7 @@ META = [
  ("20261125_uvm","UART RX UVM TB — analysis_imp_decl, baud 변조(FASTER/NORMAL/SLOWER) 시나리오","SystemVerilog","수업","완성"),
  ("20261201_dedicated_cpu","Dedicated CPU — sum(1..10) FSM+datapath 설계 (VCS/Verdi 첫 실습)","SystemVerilog","수업 + 자작","완성"),
  ("20261202_dedicated_cpu1","Dedicated CPU v1/v2 — ALU 공유, register file 구조 비교","SystemVerilog","수업 + 자작","진행중"),
- ("20261203_rv32i","RV32I 단일 사이클 CPU (R·S·I·IL·B·U-type) — ALU 버그 3건 발견·수정, VCS/Vivado 양쪽 검증, J-type 작업 중","SystemVerilog","수업 + 자작","진행중"),
+ ("20261203_rv32i","RV32I 단일 사이클 CPU — 전 명령 형식 구현, ALU 버그 3건 발견·수정, VCS/Vivado 양쪽 검증, 컴파일러 출력 실행","SystemVerilog","수업 + 자작","진행중"),
 ]
 
 SIM_OVERRIDE = {

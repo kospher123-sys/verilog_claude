@@ -8,12 +8,12 @@ module rv32i_datapath (
     input  logic [31:0] instr,
     input  logic        rf_we,
     input  logic        branch,
-    input  logic        alusrc,
-    input  logic [ 3:0] alu_control,
-    input  logic [ 2:0]  wbsrc,
-    input  logic [31:0] drdata,
 		input  logic				jal,
 		input  logic				jalr,
+    input  logic        alusrc,
+    input  logic [ 3:0] alu_control,
+    input  logic [ 2:0] wbsrc,
+    input  logic [31:0] drdata,
     output logic [31:0] daddr,
     output logic [31:0] dwdata,
     output logic [31:0] pc
@@ -108,16 +108,17 @@ module register_file (
                 `endif
 
     always_ff @(posedge clk) begin
+			`ifdef SIM_DEBUG
         `ifdef VCS
             if(rst) begin
                 for (int i=1; i<32;i++) register_file[i] <= i;
-                register_file[17] <= -32'd1;
-                register_file[16] <= 32'hff00aa55;
-                register_file[15] <= 32'h80000001;
+                //register_file[17] <= -32'd1;
+                //register_file[16] <= 32'hff00aa55;
+                //register_file[15] <= 32'h80000001;
             end
             else
         `endif
-
+			`endif
         if (rf_we) begin
             if(WA!=0)begin
             register_file[WA] <= WD;
@@ -225,8 +226,8 @@ module imm_extends (
             OP_ULTYPE, OP_UATYPE : begin
                 imm_ext = {{instr[31:12]},12'b0};
             end
-						OP_JTYPE ; begin
-								imm_ext = {{12{instr[31]}},instr[31],instr[19:12],instr[20],instr[30:21],1'b0};//i think instr[31]is needed but he doest
+						OP_JTYPE : begin
+								imm_ext = {{12{instr[31]}},instr[19:12],instr[20],instr[30:21],1'b0};//i think instr[31]is needed but he doest
 						end
         endcase
     end
@@ -284,7 +285,7 @@ module program_counter (
     logic [31:0] pc_next;
 
     mux_2x1 U_PC_JAL_MUX(
-				.sel		 (jalr)
+				.sel		 (jalr),
         .in0     (pc),
         .in1     (rd1),
         .mux_out (pc_jalr)

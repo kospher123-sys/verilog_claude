@@ -77,6 +77,17 @@ instr 00128433
 | OR | 110 | 0000000 | | SLTU | 011 | 0000000 |
 | AND | 111 | 0000000 | | SLL | 001 | 0000000 |
 
+## 컴파일러 출력을 실행한다
+
+RISC-V 컴파일러가 뽑은 함수를 `$readmemh` 로 읽어 그대로 돌린다.
+스택 프레임, 함수 프롤로그/에필로그, 루프, `ret` 이 전부 동작한다.
+
+```c
+for (int i = 0; i <= 9; i++) { }
+```
+
+→ 자세한 디스어셈블과 파형은 [`versions/CHANGELOG.md`](versions/CHANGELOG.md) K-3
+
 ## 지원하는 명령
 
 | 형식 | 개수 | 명령 |
@@ -85,6 +96,9 @@ instr 00128433
 | I-type | 9 | ADDI SLTI SLTIU XORI ORI ANDI SLLI SRLI SRAI |
 | IL-type | 5 | LB LH LW LBU LHU |
 | S-type | 3 | SB SH SW |
+| B-type | 6 | BEQ BNE BLT BGE BLTU BGEU |
+| U-type | 2 | LUI AUIPC |
+| J-type | 2 | JAL JALR |
 
 `SUBI` 는 RV32I 에 없다 — `ADDI` 에 음수 immediate 를 쓴다.
 
