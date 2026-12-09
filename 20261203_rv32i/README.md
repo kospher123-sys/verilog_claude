@@ -86,7 +86,8 @@ RISC-V 컴파일러가 뽑은 함수를 `$readmemh` 로 읽어 그대로 돌린�
 for (int i = 0; i <= 9; i++) { }
 ```
 
-→ 자세한 디스어셈블과 파형은 [`versions/CHANGELOG.md`](versions/CHANGELOG.md) K-3
+C 소스는 [`sw/`](sw/) 에 있다. 자세한 디스어셈블과 파형은
+[`versions/CHANGELOG.md`](versions/CHANGELOG.md) K-3
 
 ## 지원하는 명령
 
