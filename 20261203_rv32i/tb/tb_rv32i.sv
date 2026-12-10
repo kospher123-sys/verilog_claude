@@ -19,9 +19,10 @@ module tb_rv32i ();
                 `endif
 
     initial begin
+        #5;
         rst=1;
-        #10;
-        rst=0;
+        #15;
+        rst=0;   // t=20 negedge — 다음 posedge 까지 5ns 여유
         // for (i =1; i<32; i++) begin
         //     DUT.U_RV32I_CPU.U_RV32I_DATAPATH.U_REG_FILE.register_file[i] = i;
         // end
