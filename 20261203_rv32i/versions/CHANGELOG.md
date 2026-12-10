@@ -250,11 +250,11 @@ if (rst) pc_q <= 32'd0;     // <- 이 값이 reset vector
 > 형식과 무관한 공용 부품이라 I-type 에서 그대로 쓴다. 대신 `alu_control` 을 4비트로 줄이면서
 > **새 함정이 하나 생겼다**(아래 마지막 항목).
 
-- [ ] opcode `0010011` 디코드 추가 (`control_unit` 의 case 한 줄)
+- [x] opcode `0010011` 디코드 추가 — **12/07 완료**
 - [x] **sign extension** — **12/04 S-type 작업에서 `imm_extends` 로 만들어짐.** I-type case 만 추가하면 된다
 - [x] ALU B 입력 **mux** — **12/04 S-type 작업에서 `mux_2x1` + `alusrc` 로 만들어짐.** 그대로 쓴다
-- [ ] `alu_control` 을 I-type 에서는 `{1'b0, funct3}` 로 — **`instr[30]` 이 I-type 에서는 imm 비트다**
-      ([`../docs/qa_20261204_arch.md`](../docs/qa_20261204_arch.md) 5번)
+- [x] `alu_control` 을 I-type 에서는 `{1'b0, funct3}` 로 — **12/07 확인.**
+      control unit 에 이미 처리돼 있었고 `ADDI x5,x1,-1` 이 정상 동작한다 (I-4)
 
 `addi x5, x0, -1` 이면 `imm = 1111_1111_1111` → 부호 확장 → `0xFFFFFFFF`.
 **배운 점 1번(비트 패턴과 해석)이 폭 확장에서 다시 나오는 지점이다** — SRA 부호 확장 버그와 같은 원리다.
@@ -548,7 +548,7 @@ Vivado 쪽은 모듈 레벨 `initial` 을 그대로 쓴다 (`` `ifdef VIVADO ``)
 > 시뮬레이션용 코드가 설계 의도와 반대 방향인 것은 기억해 둘 지점이다.
 
 - [ ] `register_file.mem` + `$readmemh` 로 두 경로를 하나로 합치기
-      (파일은 이미 만들어 뒀으나 아직 아무도 읽지 않는다)
+      — **명령어 ROM 쪽은 12/09 에 적용됐다** (K-2). 레지스터 쪽만 남았다
 
 ### I-3. 환경을 옮길 때 고친 것 3가지
 
@@ -714,10 +714,10 @@ imm_ext = {{12{instr[31]}}, instr[31], instr[19:12], instr[20], instr[30:21], 1'
 > 부호 확장이 12비트면 12+1+8+1+10+1 = 33비트가 된다. 11비트여야 32비트다.
 > 수업 판과 다른 이유를 비트 수로 확인해볼 것.
 
-- [ ] `OP_JTYPE ;` → `:` 수정
-- [ ] `U_PC_JAL_MUX` 의 `.sel` 뒤 쉼표
-- [ ] J-type imm 폭 재확인 (33비트 vs 32비트)
-- [ ] JAL / JALR 시뮬레이션 파형 — **다음 날 촬영 예정**
+- [x] `OP_JTYPE ;` → `:` 수정 — **12/09 완료** (K-1)
+- [x] `U_PC_JAL_MUX` 의 `.sel` 뒤 쉼표 — **12/09 완료** (K-1)
+- [x] J-type imm 폭 재확인 — **12/09 완료**, 33 → 32비트 (K-1)
+- [x] JAL / JALR 시뮬레이션 파형 — **12/09 완료** (K-4)
 
 ### J-4. 한글 주석이 소실됐다
 
@@ -822,7 +822,9 @@ end
    72  00008067  jalr zero, 0(ra)              ret
 ```
 
-원본 C 는 [`../sw/ex2_while.c`](../sw/ex2_while.c) 다.
+원본 C 는 [`../sw/ex2_while.c`](../sw/ex2_while.c), 컴파일러가 낸 어셈블리는
+[`../sw/ex2_while.s`](../sw/ex2_while.s) 다. 세 예제의 C · 어셈블리 · 기계어가
+모두 [`../sw/`](../sw/) 에 있다.
 
 ```c
 void main(void) {
@@ -903,6 +905,25 @@ void main(void) {
 ![컴파일 결과 4](../docs/wave_compiled_4.png)
 
 TB 실행 시간을 `#200` → `#1000` 으로 늘렸다. 루프가 10회 도므로 사이클이 훨씬 많이 필요하다.
+
+#### 어셈블리와 기계어의 이름이 다르다
+
+`.s` 에는 RV32I 에 **없는 명령**이 여럿 적혀 있다. 어셈블러가 치환하는 pseudo-instruction 이다.
+
+| `.s` | 실제 기계어 |
+|---|---|
+| `j .L2` | `jal zero, offset` |
+| `li a5, 9` | `addi a5, zero, 9` |
+| **`ble a4, a5, .L3`** | **`bge a5, a4, offset`** — 피연산자를 뒤집는다 |
+| `mv a0, a5` | `addi a0, a5, 0` |
+| `call adder` | `jal ra, offset` |
+| `jr ra` | `jalr zero, 0(ra)` |
+
+**`ble` 가 특히 그렇다.** RV32I 분기 명령은 6개뿐이고 `ble` 는 없다.
+`a4 <= a5` 와 `a5 >= a4` 가 같은 뜻이라 **순서만 바꿔 `bge` 로** 만든다.
+
+> 명령을 늘리지 않고 어셈블러가 이름만 바꾸는 것 —
+> x0 로 `j`·`ret`·`nop` 을 만드는 것과 같은 계열이다.
 
 ### K-5. 남은 것
 
