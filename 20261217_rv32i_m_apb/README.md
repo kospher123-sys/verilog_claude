@@ -5,18 +5,25 @@
 | 날짜 | 2026-12-17 |
 | 언어 | SystemVerilog |
 | 출처 | 수업 |
-| 상태 | **진행중** — 개념 위주 수업, 코드는 초반 |
+| 상태 | **진행중** — v1 (12/18 수업중). 알려진 문제 있음 |
 
 멀티 사이클 CPU([`20261216_rv32i_multi`](../20261216_rv32i_multi/))에 **APB 버스**를 붙이는 작업의 시작입니다.
 지금까지는 CPU 가 `data_mem` 과 직접 배선돼 있었는데, 그 사이에 버스를 넣어
 **주변장치 여러 개를 주소로 골라 쓰는 구조**로 바꿉니다.
 
-## 이 폴더에 있는 것
+## v1 에서 바뀐 것 (12/16 멀티 사이클 대비)
 
-`rtl/apb_requester.sv` **하나뿐**입니다.
-나머지 RTL(`rv32i_*.sv`, `data_mem.sv`, `instruction_mem.sv`, `pkg/`, `tb/`)은
-**12/16 버전과 바이트 단위로 동일**해서 중복 저장하지 않았습니다 —
-[`20261216_rv32i_multi`](../20261216_rv32i_multi/) 를 그대로 보면 됩니다.
+| 파일 | 변경 |
+|---|---|
+| `apb_requester.sv` | 신규 — FSM + `addr_dec` + `mux_8x1` |
+| `apb_data_mem.sv` | 신규 — `data_mem` 을 APB Completer 포트로 교체 |
+| `rv32i.sv` | CPU · requester · completer 배선 추가 |
+| `rv32i_cpu.sv` | `drdata/daddr/dwdata/dwe` → `rdata/addr/wdata/wreq/rreq` |
+| `rv32i_control_unit.sv` | `dwe` 제거, `wreq`/`rreq` 추가. **`MEM` 이 `READY` 를 기다리도록 변경** |
+| `rv32i_datapath.sv` | 포트 이름 변경 |
+| 전체 | 리셋이 `rst`(active-high) → `rst_n`(active-low, APB `PRESETn` 과 맞춤) |
+
+`data_mem.sv` 는 `apb_data_mem.sv` 로 대체되어 빠졌습니다.
 
 ## 역할 이름 — Requester / Completer
 
@@ -66,6 +73,19 @@ APB 는 한 전송이 **두 사이클**입니다.
 
 `mux_8x1` 이 `PRDATA` 와 `PREADY` 를 **같은 `sel` 로** 고르는 점이 중요합니다 —
 읽은 데이터와 "준비됐다" 신호가 같은 Completer 에서 와야 하기 때문입니다.
+
+## 알려진 문제 (v1)
+
+`FETCH` 로 넘어가면서 `addr` 가 의도와 다르게 움직입니다. 원인은 **`exealu` 에 enable 이 없다**는 것입니다 —
+12/16 CHANGELOG `B 절`에서 "위태롭게 됨"으로 적어둔 레지스터가 바로 여기서 터졌습니다.
+
+`addr = exealu` 이고, `exealu` 는 매 클럭 `alu_result` 를 다시 로드합니다.
+`MEM` 상태에서는 `alusrc=0`, `alu_control=ADD` 라 `alu_result = decrd1 + decrd2` (무의미한 값)이고,
+`FETCH` 로 넘어가면 `pc_en=1` 로 `pc` → `instr` → `alu_result` 가 또 바뀝니다.
+
+단일 사이클 때는 `MEM` 이 1클럭이라 이게 안 보였습니다. APB 는 전송에 최소 2클럭이 들고
+`READY` 를 기다리므로, **주소가 유지돼야 하는 구간이 길어지면서 드러난 것**입니다.
+APB 스펙상 `SETUP` → `ACCESS` 구간에서 `PADDR` 은 바뀌면 안 됩니다.
 
 ## 남은 것
 

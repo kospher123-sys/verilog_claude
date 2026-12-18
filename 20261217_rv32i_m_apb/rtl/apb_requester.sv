@@ -27,6 +27,10 @@ module apb_requester (
 
     logic [2:0] mux_sel;
 
+    // bypass
+    assign PADDR = addr;
+    assign PWDATA = wdata;
+
     // fsm
 
     typedef enum logic [1:0] {
@@ -48,8 +52,8 @@ module apb_requester (
             IDLE : if(wreq|rreq) n_state = SETUP;
             SETUP : n_state = ACCESS;
             ACCESS : begin
-                if(PREADY)begin
-                    if(!(wreq|rreq))) n_state = IDLE;
+                if(READY)begin
+                    if(!(wreq|rreq)) n_state = IDLE;
                     else n_state = SETUP;
                 end 
             end
@@ -57,11 +61,21 @@ module apb_requester (
     end
 
     always_comb begin
-        
+        PWRITE  = 1'b0;
+        PENABLE = 1'b0;
+       case (c_state) 
+        SETUP : begin
+            if(wreq) PWRITE  = 1'b1;
+            PENABLE = 1'b0;
+        end
+        ACCESS : begin
+            if(wreq) PWRITE  = 1'b1;
+            PENABLE = 1'b1;
+        end
+       endcase
     end
 
     // datapath
-
     addr_dec U_ADDR_DEC (
         .*,
         .mux_sel(mux_sel)
