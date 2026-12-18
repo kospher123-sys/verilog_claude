@@ -27,9 +27,14 @@ module apb_requester (
 
     logic [2:0] mux_sel;
 
+		logic [31:0] PADDR_next;
+		logic [31:0] PWDATA_next;
+		logic				 PWRITE_next;
+		logic psel_enable;
+
     // bypass
-    assign PADDR = addr;
-    assign PWDATA = wdata;
+    //assign PADDR = addr;
+    //assign PWDATA = wdata;
 
     // fsm
 
@@ -41,15 +46,25 @@ module apb_requester (
     always_ff @(posedge PCLK, negedge PRESETn) begin
         if(!PRESETn) begin
             c_state <= IDLE;
+						PADDR <= 32'd0;
+						PWDATA <= 32'd0;
+						PWRITE <= 1'b0;
         end else begin
             c_state <= n_state;
+						PADDR <= PADDR_next;
+						PWDATA <= PWDATA_next;
+						PWRITE <= PWRITE_next;
         end
     end
 
     always_comb begin
-        n_state = c_state;
+        n_state     = c_state;
         case (c_state)
-            IDLE : if(wreq|rreq) n_state = SETUP;
+					IDLE : begin
+						if(wreq|rreq) begin 
+							n_state = SETUP;
+						end
+					end
             SETUP : n_state = ACCESS;
             ACCESS : begin
                 if(READY)begin
@@ -61,16 +76,28 @@ module apb_requester (
     end
 
     always_comb begin
-        PWRITE  = 1'b0;
-        PENABLE = 1'b0;
-       case (c_state) 
-        SETUP : begin
-            if(wreq) PWRITE  = 1'b1;
-            PENABLE = 1'b0;
-        end
+
+			PADDR_next  = PADDR;
+			PWDATA_next = PWDATA;
+      PWRITE_next	= PWRITE;
+      PENABLE			= 1'b0;
+			psel_enable = 1'b0;
+      case (c_state) 
+				IDLE : begin
+					PWRITE_next = 1'b0;
+					if(wreq|rreq) begin
+						PADDR_next = addr;
+						PWDATA_next = wdata;
+						if(wreq) PWRITE_next  = 1'b1;
+					end
+				end
+			  SETUP : begin
+          PENABLE = 1'b0;
+					psel_enable  = 1'b1;
+				end
         ACCESS : begin
-            if(wreq) PWRITE  = 1'b1;
-            PENABLE = 1'b1;
+          PENABLE = 1'b1;
+					psel_enable  = 1'b1;
         end
        endcase
     end
@@ -78,6 +105,7 @@ module apb_requester (
     // datapath
     addr_dec U_ADDR_DEC (
         .*,
+				.enable (psel_enable),
         .mux_sel(mux_sel)
     );
 
@@ -98,43 +126,46 @@ module apb_requester (
 endmodule
 
 module addr_dec (
-    input  logic [31:0] addr,
+		input  logic				enable,
+    input  logic [31:0] PADDR,
     output logic [ 5:0] PSELx,
     output logic [ 2:0] mux_sel
 );
     always_comb begin
         PSELx   = 6'b000000;
         mux_sel = 3'b000;
-        case (addr[31:28])
-            4'b0001: begin
-                PSELx[0] = 1'b1;
-                mux_sel  = 3'b000;
-            end
-            4'b0010: begin
-                case (addr[15:12])
-                    4'b0000: begin
-                        PSELx[1] = 1'b1;
-                        mux_sel  = 3'b001;
-                    end
-                    4'b0001: begin
-                        PSELx[2] = 1'b1;
-                        mux_sel  = 3'b010;
-                    end
-                    4'b0010: begin
-                        PSELx[3] = 1'b1;
-                        mux_sel  = 3'b011;
-                    end
-                    4'b0011: begin
-                        PSELx[4] = 1'b1;
-                        mux_sel  = 3'b100;
-                    end
-                    4'b0100: begin
-                        PSELx[5] = 1'b1;
-                        mux_sel  = 3'b101;
-                    end
-                endcase
-            end
-        endcase
+				if(enable) begin
+					case (PADDR[31:28])
+        	    4'b0001: begin
+        	        PSELx[0] = 1'b1;
+        	        mux_sel  = 3'b000;
+        	    end
+        	    4'b0010: begin
+        	        case (PADDR[15:12])
+        	            4'b0000: begin
+        	                PSELx[1] = 1'b1;
+        	                mux_sel  = 3'b001;
+        	            end
+        	            4'b0001: begin
+        	                PSELx[2] = 1'b1;
+        	                mux_sel  = 3'b010;
+        	            end
+        	            4'b0010: begin
+        	                PSELx[3] = 1'b1;
+        	                mux_sel  = 3'b011;
+        	            end
+        	            4'b0011: begin
+        	                PSELx[4] = 1'b1;
+        	                mux_sel  = 3'b100;
+        	            end
+        	            4'b0100: begin
+        	                PSELx[5] = 1'b1;
+        	                mux_sel  = 3'b101;
+        	            end
+        	        endcase
+        	    end
+        	endcase
+			end
     end
 endmodule
 

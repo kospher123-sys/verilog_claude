@@ -224,8 +224,10 @@ module rv32i_control_unit
                 alu_control = ADD;
                 wbsrc       = 3'b000;
                 itype       = funct3;
-								if (opcode == OP_STYPE) wreq				= 1'b1;
-								else rreq				= 1'b1;
+								if(!READY)begin
+									if (opcode == OP_STYPE) wreq				= 1'b1;
+									else rreq				= 1'b1;
+								end
             end
             WB: begin
                 pc_en       = 1'b0;

@@ -2,10 +2,10 @@
 
 | 항목 | 내용 |
 |---|---|
-| 날짜 | 2026-12-17 |
+| 날짜 | 2026-12-17 ~ 12-18 |
 | 언어 | SystemVerilog |
 | 출처 | 수업 |
-| 상태 | **진행중** — v1 (12/18 수업중). 알려진 문제 있음 |
+| 상태 | **진행중** — v2 (12/18). 작성 중 |
 
 멀티 사이클 CPU([`20261216_rv32i_multi`](../20261216_rv32i_multi/))에 **APB 버스**를 붙이는 작업의 시작입니다.
 지금까지는 CPU 가 `data_mem` 과 직접 배선돼 있었는데, 그 사이에 버스를 넣어
@@ -74,23 +74,82 @@ APB 는 한 전송이 **두 사이클**입니다.
 `mux_8x1` 이 `PRDATA` 와 `PREADY` 를 **같은 `sel` 로** 고르는 점이 중요합니다 —
 읽은 데이터와 "준비됐다" 신호가 같은 Completer 에서 와야 하기 때문입니다.
 
-## 알려진 문제 (v1)
+## v2 에서 추가된 것 (12/18)
 
-`FETCH` 로 넘어가면서 `addr` 가 의도와 다르게 움직입니다. 원인은 **`exealu` 에 enable 이 없다**는 것입니다 —
-12/16 CHANGELOG `B 절`에서 "위태롭게 됨"으로 적어둔 레지스터가 바로 여기서 터졌습니다.
+### 1. Requester 가 전송 정보를 직접 들고 있게 됨
 
-`addr = exealu` 이고, `exealu` 는 매 클럭 `alu_result` 를 다시 로드합니다.
-`MEM` 상태에서는 `alusrc=0`, `alu_control=ADD` 라 `alu_result = decrd1 + decrd2` (무의미한 값)이고,
-`FETCH` 로 넘어가면 `pc_en=1` 로 `pc` → `instr` → `alu_result` 가 또 바뀝니다.
+v1 은 CPU 의 `addr`·`wdata` 를 **그대로 통과**시켰습니다(`assign PADDR = addr;`).
+v2 는 `IDLE` 에서 요청을 받는 순간 **Requester 안의 레지스터에 적어두고**,
+전송이 끝날 때까지 그 값을 내보냅니다.
 
-단일 사이클 때는 `MEM` 이 1클럭이라 이게 안 보였습니다. APB 는 전송에 최소 2클럭이 들고
-`READY` 를 기다리므로, **주소가 유지돼야 하는 구간이 길어지면서 드러난 것**입니다.
-APB 스펙상 `SETUP` → `ACCESS` 구간에서 `PADDR` 은 바뀌면 안 됩니다.
+```systemverilog
+IDLE : begin
+    PWRITE_next = 1'b0;
+    if (wreq|rreq) begin
+        PADDR_next  = addr;      // 전송 시작 시점에 캡처
+        PWDATA_next = wdata;
+        if (wreq) PWRITE_next = 1'b1;
+    end
+end
+```
+
+APB 는 전송 하나에 최소 2클럭이 들고 `PREADY` 를 기다리므로, **주소·데이터가 유지돼야 하는
+구간이 CPU 의 한 상태보다 길어집니다.** 그 구간을 CPU 쪽 레지스터로 버티게 하면
+CPU 설계가 버스 사정에 끌려갑니다. **브리지가 자기 전송은 자기가 들고 있는 것**이 정석입니다.
+
+`PWRITE` 도 같이 레지스터로 바뀌었습니다. v1 은 `wreq` 에서 조합으로 만들었는데,
+전송 중에 `wreq` 가 내려가면 `PWRITE` 가 같이 흔들립니다.
+
+### 2. `PSELx` 를 FSM 상태로 게이팅
+
+`addr_dec` 에 `enable` 포트가 생겼고, `SETUP`·`ACCESS` 에서만 1 입니다.
+
+```systemverilog
+SETUP  : begin PENABLE = 1'b0; psel_enable = 1'b1; end
+ACCESS : begin PENABLE = 1'b1; psel_enable = 1'b1; end
+```
+
+v1 은 `addr` 만 보고 디코드해서, **전송이 없는 동안에도 `PSELx` 가 올라가 있었습니다.**
+APB 스펙상 `PSELx` 는 그 Completer 를 향한 전송 중에만 1 이어야 합니다.
+
+디코드 입력도 `addr` → `PADDR` 로 바뀌었습니다. 1번에서 잡아둔 값을 보므로
+**전송 내내 선택된 Completer 가 고정**됩니다.
+
+### 3. `wreq`/`rreq` 를 `READY` 로 게이팅
+
+```systemverilog
+MEM: begin
+    ...
+    if (!READY) begin
+        if (opcode == OP_STYPE) wreq = 1'b1;
+        else                    rreq = 1'b1;
+    end
+end
+```
+
+요청 신호가 **전송이 끝나는 순간 내려갑니다.** v1 은 `MEM` 에 머무는 내내 1 이라,
+Requester 가 `ACCESS` 를 빠져나올 때 "다음 요청이 또 있다"로 읽을 여지가 있었습니다.
+
+### 4. 스택을 RAM 영역으로 이동
+
+`rv32i_instr.rom` 의 첫 명령이 바뀌었습니다.
+
+```
+v1:  10000113   addi sp, zero, 256          -> sp = 0x0000_0100
+v2:  10000137   lui  sp, 0x10000            -> sp = 0x1000_0000
+     10010113   addi sp, sp,  256           -> sp = 0x1000_0100
+```
+
+**주소 맵과 프로그램을 맞춘 것**입니다. `addr_dec` 는 `addr[31:28] == 0001` 을 RAM 으로
+보는데, v1 의 `0x0000_0100` 은 어느 영역에도 안 들어갔습니다.
+
+> 메모리 맵을 먼저 정하면 **프로그램의 주소도 거기에 맞춰야** 한다는 것 —
+> 버스를 붙이면서 처음 생기는 제약입니다. 버스 없이 `data_mem` 에 직결돼 있을 때는
+> 주소가 0번지부터 시작해도 아무 문제가 없었습니다.
 
 ## 남은 것
 
-- [ ] `always_comb` 출력 블록이 **비어 있음**(59~61행) — `PADDR`, `PWDATA`, `PWRITE`, `PENABLE` 이 아직 구동되지 않음
-- [ ] 52행 괄호 짝이 안 맞음: `if(!(wreq|rreq)))` — 닫는 괄호 하나 초과, 컴파일 안 됨
-- [ ] Completer 측 RTL 없음
-- [ ] CPU 의 `data_mem` 직결을 APB 경유로 교체
-- [ ] `PSELx` 가 `apb_requester` 포트에는 있지만 `addr_dec` 출력을 `.*` 로 받는 구조 — 연결 확인 필요
+- [ ] Completer 측 RTL — GPO / GPI / GPIO / FND / UART (현재 RAM 하나만)
+- [ ] `PSTRB` 미구현 — `sb`/`sh` 가 버스를 통해서는 바이트 단위로 안 나감
+- [ ] 연속 전송(`ACCESS` → `SETUP`) 경로 — 지금은 `IDLE` 에서만 캡처하므로 버스트를 쓰려면 보강 필요
+- [ ] 시뮬레이션 검증 (작성 중)
