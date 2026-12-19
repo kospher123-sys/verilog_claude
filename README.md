@@ -5,7 +5,7 @@ FPGA(Basys-3) RTL 설계와 SystemVerilog 테스트벤치 작성 기록입니다
 
 ---
 
-## 대표 작업 4개
+## 대표 작업 5개
 
 ### 1. 센서 · UART 통합 시스템 — 최종 프로젝트
 
@@ -16,7 +16,18 @@ FPGA(Basys-3) RTL 설계와 SystemVerilog 테스트벤치 작성 기록입니다
 - 원본 Vivado 프로젝트: [`20261030_PORJECT_SENSOT_UART`](20261030_PORJECT_SENSOT_UART/)
 - 검증 학습자료 · SR04 시뮬레이션 분석: [`showcase/sensor_uart_system/docs`](showcase/sensor_uart_system/docs/)
 
-### 2. Dedicated CPU — 같은 문제를 세 가지 구조로
+### 2. RV32I Single-Cycle CPU — 명령어 103개를 파형으로 검증
+
+직접 설계한 RV32I CPU 위에서 **형식별 시나리오 103개**(R 19 · I 22 · U 3 · B 19 · S 7 · IL 26 · J 7)를
+C · 어셈블리로 작성하고, 기계어로 바꿔 VCS 로 돌린 뒤 **Verdi 파형에서 값을 하나씩 대조**했습니다.
+**103 / 103 PASS**, 검증 중 `jalr` 목적지 `& ~1` 누락을 찾아 RTL 을 고쳤습니다.
+
+- [`showcase/rv32i_cpu`](showcase/rv32i_cpu/) — RTL · 시나리오 소스 · 마커 · 파형 캡처 · 209장 보고서
+- 설계 과정 기록: [`20261203_rv32i`](20261203_rv32i/) — 날짜별 CHANGELOG
+- 이어지는 작업: [`20261216_rv32i_multi`](20261216_rv32i_multi/) (멀티 사이클) ·
+  [`20261217_rv32i_m_apb`](20261217_rv32i_m_apb/) (APB 버스)
+
+### 3. Dedicated CPU — 같은 문제를 세 가지 구조로
 
 `while(a<10){a++; sum+=a;}` 를 전용 하드웨어(제어 FSM + 데이터패스)로 옮기고,
 **레지스터를 어떻게 두는가**를 바꿔가며 세 번 설계했습니다 — 전용 레지스터 2개 → ALU 공유 → register file.
@@ -26,7 +37,7 @@ FPGA(Basys-3) RTL 설계와 SystemVerilog 테스트벤치 작성 기록입니다
   자작 버전과 수업 코드를 시뮬레이션으로 비교(55 / 65 / `z`)하고, 버그를 하나씩 고쳐가며
   **어느 버그가 어느 증상을 만들었는지 분리**한 실험 5단계
 
-### 3. FIFO — RTL 을 직접 설계하고 레퍼런스 모델로 검증
+### 4. FIFO — RTL 을 직접 설계하고 레퍼런스 모델로 검증
 
 DEPTH 4 FIFO 를 처음부터 작성했습니다. 소프트웨어 큐를 레퍼런스 모델로 두고
 wrap-around · 동시 push/pop · 랜덤 1000회를 대조해 **검사 2542건, 불일치 0건**.
@@ -35,7 +46,7 @@ wrap-around · 동시 push/pop · 랜덤 1000회를 대조해 **검사 2542건, 
 - **설계 리뷰**: [`versions/CHANGELOG.md`](20261110_fifo_sv/versions/CHANGELOG.md) —
   문제점 6건(파라미터 노출, 읽기 타이밍 계약 등)과 `full`(상태) → `ready`(허가) 재설계 계획
 
-### 4. class 기반 테스트벤치 — 수업 코드를 보지 않고 다시 짠 뒤 비교
+### 5. class 기반 테스트벤치 — 수업 코드를 보지 않고 다시 짠 뒤 비교
 
 generator / driver / monitor / scoreboard 구조의 TB 를 **백지에서 다시 작성**하고,
 수업 코드와 한 줄씩 비교해 틀린 이유를 정리했습니다. 단순 오류 목록이 아니라

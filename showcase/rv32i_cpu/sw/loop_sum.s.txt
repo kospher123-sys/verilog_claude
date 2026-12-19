@@ -1,0 +1,98 @@
+_start:
+        li    sp, 256
+        jal   ra, main
+done:
+        j     done
+main:
+        addi  sp, sp, -32
+        sw    ra, 28(sp)
+        sw    s0, 24(sp)
+        addi  s0, sp, 32
+        sw    zero, -20(s0)
+        sw    zero, -24(s0)
+        sw    zero, -28(s0)
+        j     .L2
+.L3:
+        lw    a5, -20(s0)
+        addi  a5, a5, 1
+        sw    a5, -20(s0)
+        lw    a1, -24(s0)
+        lw    a0, -20(s0)
+        jal   ra, adder
+        sw    a0, -24(s0)
+.L2:
+        lw    a4, -20(s0)
+        li    a5, 9
+        ble   a4, a5, .L3
+        lui   a5, 0x12345
+        addi  a5, a5, 1656
+        sw    a5, -28(s0)
+        nop
+        lw    ra, 28(sp)
+        lw    s0, 24(sp)
+        addi  sp, sp, 32
+        jr    ra
+adder:
+        addi  sp, sp, -32
+        sw    ra, 28(sp)
+        sw    s0, 24(sp)
+        addi  s0, sp, 32
+        sw    a0, -20(s0)
+        sw    a1, -24(s0)
+        lw    a4, -20(s0)
+        lw    a5, -24(s0)
+        add   a5, a4, a5
+        mv    a0, a5
+        lw    ra, 28(sp)
+        lw    s0, 24(sp)
+        addi  sp, sp, 32
+        jr    ra
+
+# while 누적합 시나리오 (RV32I, 압축 명령어 없음, 43줄)
+# 기대 결과: M[236] a = 10, M[232] sum = 55 (0x37), M[228] lui = 0x12345678
+#           x2 sp = 256 복귀, PC = 0x08 제자리 루프
+
+#  #  PC     기계어    라벨     어셈블리               설명
+# 000 0x0000 10000113  _start  li sp,256              시작 코드: sp = 256
+# 001 0x0004 008000ef          jal ra,main            main 호출 (ra = 0x08)
+# 002 0x0008 0000006f  done    j done                 main 복귀 후 제자리 루프
+# 003 0x000c fe010113  main    addi sp,sp,-32         main 프롤로그
+# 004 0x0010 00112e23          sw ra,28(sp)           
+# 005 0x0014 00812c23          sw s0,24(sp)           
+# 006 0x0018 02010413          addi s0,sp,32          
+# 007 0x001c fe042623          sw zero,-20(s0)        int a = 0;
+# 008 0x0020 fe042423          sw zero,-24(s0)        int sum = 0;
+# 009 0x0024 fe042223          sw zero,-28(s0)        int lui = 0;
+# 010 0x0028 0200006f          j L2                   while 조건 검사로 점프
+# 011 0x002c fec42783  L3      lw a5,-20(s0)          a = a + 1;
+# 012 0x0030 00178793          addi a5,a5,1           
+# 013 0x0034 fef42623          sw a5,-20(s0)          
+# 014 0x0038 fe842583          lw a1,-24(s0)          sum = adder(a, sum);
+# 015 0x003c fec42503          lw a0,-20(s0)          
+# 016 0x0040 034000ef          jal ra,adder           
+# 017 0x0044 fea42423          sw a0,-24(s0)          
+# 018 0x0048 fec42703  L2      lw a4,-20(s0)          while (a < 10)  → a <= 9 이면 L3
+# 019 0x004c 00900793          li a5,9                
+# 020 0x0050 fce7dee3          ble a4,a5,L3           
+# 021 0x0054 123457b7          lui a5,0x12345         lui = 0x12345678;
+# 022 0x0058 67878793          addi a5,a5,1656        
+# 023 0x005c fef42223          sw a5,-28(s0)          
+# 024 0x0060 00000013          nop                    } 에필로그
+# 025 0x0064 01c12083          lw ra,28(sp)           
+# 026 0x0068 01812403          lw s0,24(sp)           
+# 027 0x006c 02010113          addi sp,sp,32          
+# 028 0x0070 00008067          jr ra                  
+# 029 0x0074 fe010113  adder   addi sp,sp,-32         adder 프롤로그
+# 030 0x0078 00112e23          sw ra,28(sp)           
+# 031 0x007c 00812c23          sw s0,24(sp)           
+# 032 0x0080 02010413          addi s0,sp,32          
+# 033 0x0084 fea42623          sw a0,-20(s0)          인자 a, b 저장
+# 034 0x0088 feb42423          sw a1,-24(s0)          
+# 035 0x008c fec42703          lw a4,-20(s0)          return a + b;
+# 036 0x0090 fe842783          lw a5,-24(s0)          
+# 037 0x0094 00f707b3          add a5,a4,a5           
+# 038 0x0098 00078513          mv a0,a5               
+# 039 0x009c 01c12083          lw ra,28(sp)           adder 에필로그
+# 040 0x00a0 01812403          lw s0,24(sp)           
+# 041 0x00a4 02010113          addi sp,sp,32          
+# 042 0x00a8 00008067          jr ra                  

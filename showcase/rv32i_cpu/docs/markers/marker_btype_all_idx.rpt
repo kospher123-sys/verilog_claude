@@ -1,0 +1,28 @@
+User Marker Report:
+Reference	Hidden	Name              	Time      	Delta to Cursor	Delta to Marker	Delta to Ref.	Color   	Line Style
+N     	N     	"000 addi x1,x0,0"	15000	10000	15000	10000	ID_ORANGE5	long_dashed
+N     	N     	"001 addi x2,x0,1"	25000	20000	25000	20000	ID_ORANGE5	long_dashed
+N     	N     	"002 addi x3,x0,-1"	35000	30000	35000	30000	ID_ORANGE5	long_dashed
+N     	N     	"003 lui x4,0x80000"	45000	40000	45000	40000	ID_ORANGE5	long_dashed
+N     	N     	"004 addi x4,x4,-1"	55000	50000	55000	50000	ID_ORANGE5	long_dashed
+N     	N     	"005 lui x5,0x80000"	65000	60000	65000	60000	ID_ORANGE5	long_dashed
+N     	N     	"006 beq x1,x2,.+8"	75000	70000	75000	70000	ID_BLUE6	long_dashed
+N     	N     	"007 beq x1,x1,.+8"	85000	80000	85000	80000	ID_BLUE6	long_dashed
+N     	N     	"009 bne x1,x1,.+8"	95000	90000	95000	90000	ID_BLUE6	long_dashed
+N     	N     	"010 bne x1,x2,.+8"	105000	100000	105000	100000	ID_BLUE6	long_dashed
+N     	N     	"012 blt x2,x1,.+8"	115000	110000	115000	110000	ID_BLUE6	long_dashed
+N     	N     	"013 blt x1,x1,.+8"	125000	120000	125000	120000	ID_BLUE6	long_dashed
+N     	N     	"014 blt x3,x1,.+8"	135000	130000	135000	130000	ID_BLUE6	long_dashed
+N     	N     	"016 blt x4,x5,.+8"	145000	140000	145000	140000	ID_BLUE6	long_dashed
+N     	N     	"017 bge x1,x2,.+8"	155000	150000	155000	150000	ID_BLUE6	long_dashed
+N     	N     	"018 bge x1,x1,.+8"	165000	160000	165000	160000	ID_BLUE6	long_dashed
+N     	N     	"020 bge x1,x3,.+8"	175000	170000	175000	170000	ID_BLUE6	long_dashed
+N     	N     	"022 bltu x2,x1,.+8"	185000	180000	185000	180000	ID_BLUE6	long_dashed
+N     	N     	"023 bltu x1,x1,.+8"	195000	190000	195000	190000	ID_BLUE6	long_dashed
+N     	N     	"024 bltu x3,x1,.+8"	205000	200000	205000	200000	ID_BLUE6	long_dashed
+N     	N     	"025 bltu x1,x3,.+8"	215000	210000	215000	210000	ID_BLUE6	long_dashed
+N     	N     	"027 bgeu x1,x2,.+8"	225000	220000	225000	220000	ID_BLUE6	long_dashed
+N     	N     	"028 bgeu x1,x1,.+8"	235000	230000	235000	230000	ID_BLUE6	long_dashed
+N     	N     	"030 bgeu x1,x3,.+8"	245000	240000	245000	240000	ID_BLUE6	long_dashed
+N     	N     	"031 bgeu x3,x1,.+8"	255000	250000	255000	250000	ID_BLUE6	long_dashed
+N     	N     	"033 jal x0,done"	265000	260000	265000	260000	ID_BLUE6	long_dashed

@@ -1,0 +1,73 @@
+User Marker Report:
+Reference	Hidden	Name              	Time      	Delta to Cursor	Delta to Marker	Delta to Ref.	Color   	Line Style
+N     	N     	"000 li sp,256"	15000	10000	15000	10000	ID_ORANGE5	long_dashed
+N     	N     	"001 jal ra,main"	25000	20000	25000	20000	ID_BLUE6	long_dashed
+N     	N     	"003 addi sp,sp,-32"	35000	30000	35000	30000	ID_ORANGE5	long_dashed
+N     	N     	"004 sw ra,28(sp)"	45000	40000	45000	40000	ID_GREEN5	long_dashed
+N     	N     	"005 sw s0,24(sp)"	55000	50000	55000	50000	ID_GREEN5	long_dashed
+N     	N     	"006 addi s0,sp,32"	65000	60000	65000	60000	ID_ORANGE5	long_dashed
+N     	N     	"007 sw zero,-20(s0)"	75000	70000	75000	70000	ID_GREEN5	long_dashed
+N     	N     	"008 sw zero,-24(s0)"	85000	80000	85000	80000	ID_GREEN5	long_dashed
+N     	N     	"009 sw zero,-28(s0)"	95000	90000	95000	90000	ID_GREEN5	long_dashed
+N     	N     	"010 j L2"	105000	100000	105000	100000	ID_BLUE6	long_dashed
+N     	N     	"018 lw a4,-20(s0) #1"	115000	110000	115000	110000	ID_ORANGE5	long_dashed
+N     	N     	"019 li a5,9 #1"	125000	120000	125000	120000	ID_ORANGE5	long_dashed
+N     	N     	"020 ble a4,a5,L3 #1"	135000	130000	135000	130000	ID_BLUE6	long_dashed
+N     	N     	"011 lw a5,-20(s0) #1"	145000	140000	145000	140000	ID_ORANGE5	long_dashed
+N     	N     	"012 addi a5,a5,1 #1"	155000	150000	155000	150000	ID_ORANGE5	long_dashed
+N     	N     	"013 sw a5,-20(s0) #1"	165000	160000	165000	160000	ID_GREEN5	long_dashed
+N     	N     	"014 lw a1,-24(s0) #1"	175000	170000	175000	170000	ID_ORANGE5	long_dashed
+N     	N     	"015 lw a0,-20(s0) #1"	185000	180000	185000	180000	ID_ORANGE5	long_dashed
+N     	N     	"016 jal ra,adder #1"	195000	190000	195000	190000	ID_BLUE6	long_dashed
+N     	N     	"029 addi sp,sp,-32 #1"	205000	200000	205000	200000	ID_ORANGE5	long_dashed
+N     	N     	"030 sw ra,28(sp) #1"	215000	210000	215000	210000	ID_GREEN5	long_dashed
+N     	N     	"031 sw s0,24(sp) #1"	225000	220000	225000	220000	ID_GREEN5	long_dashed
+N     	N     	"032 addi s0,sp,32 #1"	235000	230000	235000	230000	ID_ORANGE5	long_dashed
+N     	N     	"033 sw a0,-20(s0) #1"	245000	240000	245000	240000	ID_GREEN5	long_dashed
+N     	N     	"034 sw a1,-24(s0) #1"	255000	250000	255000	250000	ID_GREEN5	long_dashed
+N     	N     	"035 lw a4,-20(s0) #1"	265000	260000	265000	260000	ID_ORANGE5	long_dashed
+N     	N     	"036 lw a5,-24(s0) #1"	275000	270000	275000	270000	ID_ORANGE5	long_dashed
+N     	N     	"037 add a5,a4,a5 #1"	285000	280000	285000	280000	ID_ORANGE5	long_dashed
+N     	N     	"038 mv a0,a5 #1"	295000	290000	295000	290000	ID_ORANGE5	long_dashed
+N     	N     	"039 lw ra,28(sp) #1"	305000	300000	305000	300000	ID_ORANGE5	long_dashed
+N     	N     	"040 lw s0,24(sp) #1"	315000	310000	315000	310000	ID_ORANGE5	long_dashed
+N     	N     	"041 addi sp,sp,32 #1"	325000	320000	325000	320000	ID_ORANGE5	long_dashed
+N     	N     	"042 jr ra #1"	335000	330000	335000	330000	ID_BLUE6	long_dashed
+N     	N     	"017 sw a0,-24(s0) #1"	345000	340000	345000	340000	ID_GREEN5	long_dashed
+N     	N     	"018 lw a4,-20(s0) #2"	355000	350000	355000	350000	ID_ORANGE5	long_dashed
+N     	N     	"019 li a5,9 #2"	365000	360000	365000	360000	ID_ORANGE5	long_dashed
+N     	N     	"020 ble a4,a5,L3 #2"	375000	370000	375000	370000	ID_BLUE6	long_dashed
+N     	N     	"020 ble a4,a5,L3 #10"	2295000	2290000	2295000	2290000	ID_BLUE6	long_dashed
+N     	N     	"011 lw a5,-20(s0) #10"	2305000	2300000	2305000	2300000	ID_ORANGE5	long_dashed
+N     	N     	"012 addi a5,a5,1 #10"	2315000	2310000	2315000	2310000	ID_ORANGE5	long_dashed
+N     	N     	"013 sw a5,-20(s0) #10"	2325000	2320000	2325000	2320000	ID_GREEN5	long_dashed
+N     	N     	"014 lw a1,-24(s0) #10"	2335000	2330000	2335000	2330000	ID_ORANGE5	long_dashed
+N     	N     	"015 lw a0,-20(s0) #10"	2345000	2340000	2345000	2340000	ID_ORANGE5	long_dashed
+N     	N     	"016 jal ra,adder #10"	2355000	2350000	2355000	2350000	ID_BLUE6	long_dashed
+N     	N     	"029 addi sp,sp,-32 #10"	2365000	2360000	2365000	2360000	ID_ORANGE5	long_dashed
+N     	N     	"030 sw ra,28(sp) #10"	2375000	2370000	2375000	2370000	ID_GREEN5	long_dashed
+N     	N     	"031 sw s0,24(sp) #10"	2385000	2380000	2385000	2380000	ID_GREEN5	long_dashed
+N     	N     	"032 addi s0,sp,32 #10"	2395000	2390000	2395000	2390000	ID_ORANGE5	long_dashed
+N     	N     	"033 sw a0,-20(s0) #10"	2405000	2400000	2405000	2400000	ID_GREEN5	long_dashed
+N     	N     	"034 sw a1,-24(s0) #10"	2415000	2410000	2415000	2410000	ID_GREEN5	long_dashed
+N     	N     	"035 lw a4,-20(s0) #10"	2425000	2420000	2425000	2420000	ID_ORANGE5	long_dashed
+N     	N     	"036 lw a5,-24(s0) #10"	2435000	2430000	2435000	2430000	ID_ORANGE5	long_dashed
+N     	N     	"037 add a5,a4,a5 #10"	2445000	2440000	2445000	2440000	ID_ORANGE5	long_dashed
+N     	N     	"038 mv a0,a5 #10"	2455000	2450000	2455000	2450000	ID_ORANGE5	long_dashed
+N     	N     	"039 lw ra,28(sp) #10"	2465000	2460000	2465000	2460000	ID_ORANGE5	long_dashed
+N     	N     	"040 lw s0,24(sp) #10"	2475000	2470000	2475000	2470000	ID_ORANGE5	long_dashed
+N     	N     	"041 addi sp,sp,32 #10"	2485000	2480000	2485000	2480000	ID_ORANGE5	long_dashed
+N     	N     	"042 jr ra #10"	2495000	2490000	2495000	2490000	ID_BLUE6	long_dashed
+N     	N     	"017 sw a0,-24(s0) #10"	2505000	2500000	2505000	2500000	ID_GREEN5	long_dashed
+N     	N     	"018 lw a4,-20(s0) #11"	2515000	2510000	2515000	2510000	ID_ORANGE5	long_dashed
+N     	N     	"019 li a5,9 #11"	2525000	2520000	2525000	2520000	ID_ORANGE5	long_dashed
+N     	N     	"020 ble a4,a5,L3 #11"	2535000	2530000	2535000	2530000	ID_BLUE6	long_dashed
+N     	N     	"021 lui a5,0x12345"	2545000	2540000	2545000	2540000	ID_ORANGE5	long_dashed
+N     	N     	"022 addi a5,a5,1656"	2555000	2550000	2555000	2550000	ID_ORANGE5	long_dashed
+N     	N     	"023 sw a5,-28(s0)"	2565000	2560000	2565000	2560000	ID_GREEN5	long_dashed
+N     	N     	"024 nop"	2575000	2570000	2575000	2570000	ID_ORANGE5	long_dashed
+N     	N     	"025 lw ra,28(sp)"	2585000	2580000	2585000	2580000	ID_ORANGE5	long_dashed
+N     	N     	"026 lw s0,24(sp)"	2595000	2590000	2595000	2590000	ID_ORANGE5	long_dashed
+N     	N     	"027 addi sp,sp,32"	2605000	2600000	2605000	2600000	ID_ORANGE5	long_dashed
+N     	N     	"028 jr ra"	2615000	2610000	2615000	2610000	ID_BLUE6	long_dashed
+N     	N     	"002 j done"	2625000	2620000	2625000	2620000	ID_BLUE6	long_dashed

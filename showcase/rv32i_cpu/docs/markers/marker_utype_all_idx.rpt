@@ -1,0 +1,6 @@
+User Marker Report:
+Reference	Hidden	Name              	Time      	Delta to Cursor	Delta to Marker	Delta to Ref.	Color   	Line Style
+N     	N     	"000 lui x1,12"	15000	10000	15000	10000	ID_ORANGE5	long_dashed
+N     	N     	"001 auipc x3,0"	25000	20000	25000	20000	ID_ORANGE5	long_dashed
+N     	N     	"002 auipc x2,12"	35000	30000	35000	30000	ID_ORANGE5	long_dashed
+N     	N     	"003 jal x0,done"	45000	40000	45000	40000	ID_BLUE5	long_dashed

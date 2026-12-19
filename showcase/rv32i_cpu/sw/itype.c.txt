@@ -1,0 +1,64 @@
+void main(void) {
+    int nn1 =-1;
+    unsigned int n0 =0;
+    unsigned int n99 =99;
+    unsigned int n100 =100;
+    unsigned int na1 =0x0000fa5;
+    unsigned int nf0 =0xff000000;
+    unsigned int n0f0 =0x00ff0000;
+    unsigned int nff =0xffffffff;
+
+    unsigned int addi1 ;
+    unsigned int addi2 ;
+    unsigned int addi3 ;
+    unsigned int addi4 ;
+    unsigned int slli1 ;
+    unsigned int slli2 ;
+    unsigned int slti1 ;
+    unsigned int slti2 ;
+    unsigned int sltiu1 ;
+    unsigned int sltiu2 ;
+    unsigned int sltiu3 ;
+    unsigned int xori1 ;
+    unsigned int xori2 ;
+    unsigned int srli1 ;
+    unsigned int srli2 ;
+    unsigned int srai1 ;
+    unsigned int srai2 ;
+    unsigned int srai3 ;
+    unsigned int ori1 ;
+    unsigned int ori2 ;
+    unsigned int andi1 ;
+    unsigned int andi2 ;
+
+    addi1 = n99 + 1;
+    addi2 = nff + 1;
+    addi3 = n100 - 1;
+    addi4 = n0 - 1;
+
+    slti1 = (signed)n0 < 1;
+    slti2 = (signed)nn1 < 1;
+
+    sltiu1 = (unsigned)n0 < 1;
+    sltiu2 = (unsigned)nn1 < 1;
+    sltiu3 = (unsigned)n0 < -2;
+
+    xori1 = na1 ^ 0x0aa;
+    xori2 = na1 ^ 0xffffff0f;
+
+    ori1 = na1 | 0x0aa;
+    ori2 = na1 | 0xffffff0f;
+
+    andi1 = na1 & 0x0aa;
+    andi2 = na1 & 0xffffff0f;
+
+    slli1 = nff << 8;
+    slli2 = nff << 31;
+
+    srli1 = nff >> 8;
+    srli2 = nff >> 31;
+
+    srai1 = (signed)nf0 >> 8;
+    srai2 = (signed)nf0 >> 31;
+    srai3 = (signed)n0f0 >> 8;
+}

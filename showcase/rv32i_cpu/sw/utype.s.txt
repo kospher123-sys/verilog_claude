@@ -1,0 +1,7 @@
+_start:
+        lui   x1, 12
+        auipc x3, 0
+        auipc x2, 12
+
+done:
+        jal   x0, done

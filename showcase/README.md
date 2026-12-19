@@ -20,3 +20,4 @@
 | showcase 폴더 | 원본 | 복제 날짜 |
 |---|---|---|
 | [`sensor_uart_system`](sensor_uart_system/) | `20261030_PORJECT_SENSOT_UART` | 2026-12-02 |
+| [`rv32i_cpu`](rv32i_cpu/) | 로컬 프로젝트 폴더 `rv32i_ 프로젝트진행` (설계 과정은 `20261203_rv32i`) | 2026-12-19 |
