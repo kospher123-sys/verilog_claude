@@ -96,7 +96,7 @@ generator / driver / monitor / scoreboard 구조의 TB 를 **백지에서 다시
 | 2026-11-25 | [`20261125_uvm`](20261125_uvm/) | UART RX UVM TB — analysis_imp_decl, baud 변조(FASTER/NORMAL/SLOWER) 시나리오 | SV | 수업 | 완성 | UVM |
 | 2026-12-01 | [`20261201_dedicated_cpu`](20261201_dedicated_cpu/) | Dedicated CPU — sum(1..10) FSM+datapath 설계 (VCS/Verdi 첫 실습) | SV | 수업 + 자작 | 완성 | UVM |
 | 2026-12-02 | [`20261202_dedicated_cpu1`](20261202_dedicated_cpu1/) | Dedicated CPU v1/v2 — ALU 공유, register file 구조 비교 | SV | 수업 + 자작 | 진행중 | UVM |
-| 2026-12-03 | [`20261203_rv32i`](20261203_rv32i/) | RV32I 단일 사이클 CPU — 전 명령 형식 구현, ALU 버그 3건 발견·수정, VCS/Vivado 양쪽 검증, 컴파일러 출력 실행 | SV | 수업 + 자작 | 진행중 | UVM |
+| 2026-12-03~09 | [`20261203_rv32i`](20261203_rv32i/) | RV32I 단일 사이클 CPU — 전 명령 형식 구현, ALU 버그 3건 발견·수정, VCS/Vivado 양쪽 검증, 컴파일러 출력 실행 | SV | 수업 + 자작 | 완료 (검증본 showcase) | UVM |
 | 2026-12-16 | [`20261216_rv32i_multi`](20261216_rv32i_multi/) | RV32I 멀티 사이클 CPU — 5상태 FSM, 단계 레지스터, 암묵적 net 오타 디버깅, 누적합 통과 | SV | 수업 + 자작 | 동작 확인 | UVM |
 | 2026-12-17 | [`20261217_rv32i_m_apb`](20261217_rv32i_m_apb/) | APB 버스 — Requester FSM(IDLE/SETUP/ACCESS), 2단 주소 디코드, PRDATA/PREADY mux | SV | 수업 | 진행중 | UVM |
 
