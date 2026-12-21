@@ -7,7 +7,7 @@ module tb_rv32i ();
     logic clk=0, rst_n=0;
     integer i;
 
-    rv32i_top DUT (.*);
+    rv32i_top DUT (.*,.GPO(),.GPI());
 
                 `ifdef VCS
                   always #5 clk = ~clk;

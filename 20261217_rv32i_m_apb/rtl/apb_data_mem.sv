@@ -1,22 +1,23 @@
 `timescale 1ns / 1ps
 module apb_data_mem #(
-    parameter DEPTH = 256
+    parameter DEPTH   = 256,
+    parameter A_WIDTH = $clog2(DEPTH) - 1
 ) (
-    input  logic        PCLK,
-    input  logic [ 2:0] itype,
+    input  logic             PCLK,
+    input  logic [      2:0] itype,
     // APB REQUSETER
-    input  logic [23:0] PADDR,    // from requester
-    input  logic        PSEL,    // from requester
-    input  logic        PENABLE,
-    input  logic        PWRITE,
-    input  logic [31:0] PWDATA,
-    output logic        PREADY,
-    output logic [31:0] PRDATA
+    input  logic [A_WIDTH:0] PADDR,    // from requester
+    input  logic             PSEL,     // from requester
+    input  logic             PENABLE,
+    input  logic             PWRITE,
+    input  logic [     31:0] PWDATA,
+    output logic             PREADY,
+    output logic [     31:0] PRDATA
 );
 
-    logic [7:0] data_memory[0:255];
+    logic [7:0] data_memory[0:DEPTH-1];
 
-		assign PREADY = (PSEL & PENABLE) ? 1'b1 : 1'b0;
+    assign PREADY = (PSEL & PENABLE) ? 1'b1 : 1'b0;
 
 
     always_ff @(posedge PCLK) begin
@@ -47,8 +48,8 @@ module apb_data_mem #(
                 PRDATA = {{24{data_memory[PADDR][7]}}, data_memory[PADDR]};
             end
             3'b001: begin
-                PRDATA = 
-                    {{16{data_memory[PADDR+1][7]}},
+                PRDATA = {
+                    {16{data_memory[PADDR+1][7]}},
                     data_memory[PADDR+1],
                     data_memory[PADDR]
                 };
