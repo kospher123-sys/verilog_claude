@@ -99,6 +99,7 @@ generator / driver / monitor / scoreboard 구조의 TB 를 **백지에서 다시
 | 2026-12-03~09 | [`20261203_rv32i`](20261203_rv32i/) | RV32I 단일 사이클 CPU — 전 명령 형식 구현, ALU 버그 3건 발견·수정, VCS/Vivado 양쪽 검증, 컴파일러 출력 실행 | SV | 수업 + 자작 | 완료 (검증본 showcase) | UVM |
 | 2026-12-16 | [`20261216_rv32i_multi`](20261216_rv32i_multi/) | RV32I 멀티 사이클 CPU — 5상태 FSM, 단계 레지스터, 암묵적 net 오타 디버깅, 누적합 통과 | SV | 수업 + 자작 | 동작 확인 | UVM |
 | 2026-12-17~21 | [`20261217_rv32i_m_apb`](20261217_rv32i_m_apb/) | APB 버스 — Requester FSM(IDLE/SETUP/ACCESS), 3단 주소 디코드, Completer 3종(RAM · GPO · GPI), GPI 2단 동기화기 | SV | 수업 | 진행중 | UVM |
+| 2026-12-22 | [`20261222_rv32i_apb`](20261222_rv32i_apb/) | APB GPIO 보드 동작 — C 로 레지스터 직접 접근, VCS→Vivado 이식, Basys-3 스위치→LED 확인 | SV · C | 수업 | **보드 확인** | Vivado |
 
 - **출처**: `수업` 강의 중 작성 · `복습` 수업 코드를 보지 않고 백지에서 재작성 · `혼자 연습` 설계 개요만 듣고 직접 설계 · `직접 설계` RTL을 처음부터 작성 · `프로젝트` 제출용 통합 과제
 - **언어**: `V` Verilog · `SV` SystemVerilog
