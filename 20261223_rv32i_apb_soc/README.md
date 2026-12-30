@@ -171,11 +171,17 @@ PC 가 바뀌면 명령어부터 뒤쪽 전부가 다시 계산됩니다.
 32비트 IR(`instr_q`) 과 `fetch_en` 을 추가해 인출 결과를 담고, 뒤쪽은 `instr_q` 를 보게 했습니다.
 같은 `.rom`(217 명령어)으로 전 · 후를 각각 합성 · 구현했습니다.
 
-| | 전 | 후 |
-|---|---|---|
-| WNS | −0.005 ns (위반 1건) | **+0.121 ns (위반 0건)** |
-| LUT · FF | — | +4 · +2 |
-| route 비중 | 74 % | 59 % |
+| | 전 | 후 | 출처 |
+|---|---|---|---|
+| WNS | −0.005 ns (위반 1건) | **+0.121 ns (위반 0건)** | `timing_summary_routed.rpt` |
+| Slice LUT · FF (합성) | 11,796 · 2,701 | 11,800 · 2,703 (**+4 · +2**) | `utilization_synth.rpt` |
+| Slice LUT · FF (구현) | 11,739 · 2,738 | 11,732 · 2,742 (**−7 · +4**) | `utilization_placed.rpt` |
+| route 비중 | 74 % | 59 % | 발표자료 |
+
+리포트 원본: [`docs/timing/before/`](docs/timing/before/) · [`docs/timing/after/`](docs/timing/after/)
+
+> 발표자료의 "LUT +4, FF +2" 는 **합성 기준**입니다. 구현 기준으로는 LUT 가 오히려 7 줄었습니다.
+> 어느 쪽이든 결론은 같습니다 — **자원을 늘려서 얻은 슬랙이 아닙니다.**
 
 - 자원이 거의 안 늘었는데 슬랙이 좋아짐 → **경로 구조가 바뀐 것**
 - route 비중이 한 방향으로 움직임 → 배치 운이 아님
@@ -188,6 +194,63 @@ PC 가 바뀌면 명령어부터 뒤쪽 전부가 다시 계산됩니다.
 
 ---
 
+## 회귀 실행 결과
+
+`test_regression` 으로 t0 ~ t8 을 한 번에 돌린 결과입니다 ([`docs/sim/uvm_regression_simulate.log`](docs/sim/uvm_regression_simulate.log)).
+
+```
+===== SCOREBOARD SUMMARY =====
+writes      : 305
+read  OK    : 297     ERR : 0
+output OK   : 12128   ERR : 0
+
+UVM_FATAL : 0    UVM_ERROR : 0    UVM_WARNING : 0
+$finish at 127,640 ns
+```
+
+**출력 검사 12,128건 · 읽기 되읽기 297건, 불일치 0건.**
+시뮬레이션 시간 127.6 µs — `DIV`/`SCANS` 를 TB 값으로 압축했기에 가능한 길이입니다.
+
+로그에 남은 시퀀스 중 몇 개:
+
+```
+T4-1 : set switch must not affect storage
+T4-4 : set switch mid-scan (observe tearing)
+       switch set 0->1 at ds_sel=0 / 1 / 2 / 3
+T5   : ASCII 0x00-0xFF exhaustive (64 x 4 bytes)
+T6   : dp_pos 16 x blink_en 2 exhaustive
+T6-A : disp_off=1 + blink_en=1 -> off wins
+T7-2 : write ODR while off -> new value on resume
+T8   : 12 ds_sel transitions observed, interval 10 clocks OK
+```
+
+`T4-4` 는 **스캔 중간에 세트를 바꿉니다.** `ds_sel` 0~3 네 지점 각각에서 전환해
+찢김이 나는 자리를 전부 훑습니다.
+
+## 파형 캡처
+
+[`docs/waveforms/`](docs/waveforms/) — 10장
+
+| 파일 | 내용 |
+|---|---|
+| `01_overview` · `02_apb_write_zoom` | 전체 흐름, APB 쓰기 확대 |
+| `03_set_switch` · `06_tearing` | 세트 전환, 전환 중 찢김 |
+| `04_scan_zoom` · `05_digit_rollover` | 스캔 타이밍, 자릿수 넘어감 |
+| `07_font_sets` | 폰트 변환 |
+| `odr_map` · `ddr_bits` · `timeline` | 레지스터 맵 · DDR 비트 · 타임라인 |
+
+## 보드 동작
+
+[`docs/board/`](docs/board/) — 영상 3개 (2026-12-28)
+
+## 펌웨어
+
+| 파일 | 내용 |
+|---|---|
+| [`sw/fnd_scenario.c`](sw/fnd_scenario.c) | FND 단독 시나리오 |
+| [`sw/fnd_scenario_soc.c`](sw/fnd_scenario_soc.c) | 통합 top 에서의 FND 시나리오 |
+| [`sw/rv32i_soc.c`](sw/rv32i_soc.c) | SoC 통합 펌웨어 — 구조체 기반 HAL, 스위치로 동작 모드 전환 |
+
 ## 발표 자료
 
 - [`docs/9조_SOC_APB_설계_및_검증.pptx`](docs/) — 팀 발표자료 53장 (2026-12-29)
@@ -195,6 +258,6 @@ PC 가 바뀌면 명령어부터 뒤쪽 전부가 다시 계산됩니다.
 
 ## 남은 것
 
-- [ ] FND 펌웨어 C 소스 — 프로젝트 폴더에 없음. 발표자료 p.34~37 에 일부만 있음
-- [ ] UVM 회귀 실행 결과 (PASS/FAIL 수) 기록
 - [ ] `tp_rv32i_apb_uvm.sv` — SoC 전체 대상 UVM, 아직 뼈대
+- [ ] 합성에서 FF 가 +2 만 늘어난 이유 확인 — 32비트 IR 을 넣었는데 플립플롭이 2개만 늘었다.
+      도구가 기존 레지스터와 합쳤는지 확인 필요
