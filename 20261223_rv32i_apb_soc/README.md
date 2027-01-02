@@ -101,7 +101,7 @@ parameter SCANS = 200       // 4 at tb
 실제 스캔 주기(125,000 분주)로 UVM 회귀를 돌리면 끝나지 않습니다.
 TB 에서는 `DIV = 10`, `SCANS = 4` 로 **시간을 압축**합니다.
 
-> **설계를 검증이 쓸 수 있게 바꾼 것**입니다. 이 파라미터가 없으면 UVM 테스트 18개를
+> **설계를 검증이 쓸 수 있게 바꾼 것**입니다. 이 파라미터가 없으면 UVM 테스트 T0~T9 를
 > 회귀로 돌릴 수 없습니다.
 
 ---
@@ -121,11 +121,11 @@ tb/
 ├── fnd_scoreboard.sv 기댓값 대조
 ├── fnd_env.sv
 ├── fnd_seq_lib.sv    시퀀스 (27 KB)
-├── fnd_test_lib.sv   테스트 18개 + 회귀
+├── fnd_test_lib.sv   테스트 T0~T9 + 회귀
 └── tb_top.sv
 ```
 
-## 테스트 18개
+## 테스트 T0 ~ T9
 
 | 그룹 | 테스트 | 보는 것 |
 |---|---|---|
@@ -196,20 +196,20 @@ PC 가 바뀌면 명령어부터 뒤쪽 전부가 다시 계산됩니다.
 
 ## 회귀 실행 결과
 
-`test_regression` 으로 t0 ~ t8 을 한 번에 돌린 결과입니다 ([`docs/sim/uvm_regression_simulate.log`](docs/sim/uvm_regression_simulate.log)).
+`test_regression` 으로 T0 ~ T9 을 한 번에 돌린 결과입니다 ([`docs/sim/uvm_regression_simulate.txt`](docs/sim/uvm_regression_simulate.txt)).
 
 ```
 ===== SCOREBOARD SUMMARY =====
-writes      : 305
-read  OK    : 297     ERR : 0
-output OK   : 12128   ERR : 0
+writes      : 396
+read  OK    : 331     ERR : 0
+output OK   : 12698   ERR : 0
 
 UVM_FATAL : 0    UVM_ERROR : 0    UVM_WARNING : 0
-$finish at 127,640 ns
+$finish at 135,160 ns
 ```
 
-**출력 검사 12,128건 · 읽기 되읽기 297건, 불일치 0건.**
-시뮬레이션 시간 127.6 µs — `DIV`/`SCANS` 를 TB 값으로 압축했기에 가능한 길이입니다.
+**출력 검사 12,698건 · 읽기 되읽기 331건, 불일치 0건.**
+시뮬레이션 시간 135.2 µs — `DIV`/`SCANS` 를 TB 값으로 압축했기에 가능한 길이입니다.
 
 로그에 남은 시퀀스 중 몇 개:
 
@@ -260,8 +260,14 @@ T8   : 12 ds_sel transitions observed, interval 10 clocks OK
 
 ## 발표 자료
 
-- [`docs/9조_SOC_APB_설계_및_검증.pptx`](docs/) — 팀 발표자료 53장 (2026-12-29)
-- [`docs/트러블슈팅_setup_슬랙.pptx`](docs/) — setup 슬랙 위반 트러블슈팅 4장
+`.pptx` 는 `.gitignore` 로 제외돼 있어 **슬라이드를 JPEG 로 변환해** 올렸습니다.
+
+| 자료 | 장수 | 위치 |
+|---|---|---|
+| 9조 SOC APB 설계 및 검증 (팀 발표, 2026-12-29) | 53장 | [`docs/slides/`](docs/slides/) |
+| setup 슬랙 위반 트러블슈팅 (본인) | 4장 | [`docs/slides_timing/`](docs/slides_timing/) |
+
+팀 발표자료에서 팀원 실명이 있던 1 · 3번 슬라이드는 **팀원 A/B/C 로 바꾼 뒤 변환**했습니다.
 
 ## 남은 것
 

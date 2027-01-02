@@ -1,0 +1,120 @@
+Vivado Simulator 2020.2
+Time resolution is 1 ps
+UVM_INFO /proj/xbuilds/SWIP/2020.2_0711_1805/installs/lin64/Vivado/2020.2/data/system_verilog/uvm_1.2/xlnx_uvm_package.sv(18601) @ 0: reporter [UVM/RELNOTES] 
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+  with `UVM_OBJECT_DO_NOT_NEED_CONSTRUCTOR undefined.
+
+  You are using a version of the UVM library that has been compiled
+  with `UVM_NO_DEPRECATED undefined.
+
+  You are using a version of the UVM library that has been compiled
+
+  ***********       IMPORTANT RELEASE NOTES         ************
+----------------------------------------------------------------
+(C) 2013-2014 NVIDIA Corporation
+(C) 2011-2013 Cypress Semiconductor Corp.
+(C) 2006-2014 Synopsys, Inc.
+(C) 2007-2014 Cadence Design Systems, Inc.
+(C) 2007-2014 Mentor Graphics Corporation
+
+
+----------------------------------------------------------------
+
+UVM_INFO /proj/xbuilds/SWIP/2020.2_0711_1805/installs/lin64/Vivado/2020.2/data/system_verilog/uvm_1.2/xlnx_uvm_package.sv(18648) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test test_regression...
+UVM_INFO /proj/xbuilds/SWIP/2020.2_0711_1805/installs/lin64/Vivado/2020.2/data/system_verilog/uvm_1.2/xlnx_uvm_package.sv(20867) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_scoreboard.sv(83) @ 0: uvm_test_top.env.sb [SB] RESET asserted - mirror cleared
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_scoreboard.sv(87) @ 45000: uvm_test_top.env.sb [SB] RESET released
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(108) @ 105000: uvm_test_top.env.agt.sqr@@s0 [SEQ] T0-0 : after reset, all registers must be 0
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(147) @ 1125000: uvm_test_top.env.agt.sqr@@s0b [SEQ] T0-1 : fill with non-zero first
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(152) @ 1525000: uvm_test_top.env.agt.sqr@@s0b [SEQ] T0-1 : assert reset while clock is stopped
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_scoreboard.sv(83) @ 1575000: uvm_test_top.env.sb [SB] RESET asserted - mirror cleared
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_scoreboard.sv(87) @ 1630000: uvm_test_top.env.sb [SB] RESET released
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(155) @ 1640000: uvm_test_top.env.agt.sqr@@s0b [SEQ] T0-1 : all must read 0
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(169) @ 1840000: uvm_test_top.env.agt.sqr@@s1 [SEQ] T1-0 : basic wr/rd - byte order (little endian)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(190) @ 3060000: uvm_test_top.env.agt.sqr@@s2 [SEQ] T1-1 : bank cross (write side effect)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(195) @ 3460000: uvm_test_top.env.agt.sqr@@s2 [SEQ]   overwrite bank 1 only
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(199) @ 3700000: uvm_test_top.env.agt.sqr@@s2 [SEQ]   overwrite bank 3 only
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(203) @ 3940000: uvm_test_top.env.agt.sqr@@s2 [SEQ]   overwrite bank 0 only
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(221) @ 4180000: uvm_test_top.env.agt.sqr@@s3 [SEQ] T1-2 : byte lane independence
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(244) @ 4700000: uvm_test_top.env.agt.sqr@@s4 [SEQ] T1-3 : walking ones (DDR 32bit)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(250) @ 7260000: uvm_test_top.env.agt.sqr@@s4 [SEQ] T1-3 : walking zeros (catch stuck-at-1)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(256) @ 9820000: uvm_test_top.env.agt.sqr@@s4 [SEQ] T1-3 : walking ones (ODR bank 0)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(277) @ 12460000: uvm_test_top.env.agt.sqr@@s5 [SEQ] T1-4 : DDR unused bits [30:7]
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(297) @ 13860000: uvm_test_top.env.agt.sqr@@s6 [SEQ] T1-5 : 1) fill all with non-zero
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(302) @ 14260000: uvm_test_top.env.agt.sqr@@s6 [SEQ] T1-5 : 2) reset
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_scoreboard.sv(83) @ 14260000: uvm_test_top.env.sb [SB] RESET asserted - mirror cleared
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_scoreboard.sv(87) @ 14310000: uvm_test_top.env.sb [SB] RESET released
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(305) @ 14320000: uvm_test_top.env.agt.sqr@@s6 [SEQ] T1-5 : 3) all must read 0
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(308) @ 14520000: uvm_test_top.env.agt.sqr@@s6 [SEQ] T1-5 : 4) writes must work again
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(337) @ 14880000: uvm_test_top.env.agt.sqr@@s7 [SEQ] T1-7 : addr changed (SETUP 0x000 -> ACCESS 0x004)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(344) @ 15320000: uvm_test_top.env.agt.sqr@@s7 [SEQ] T1-7 : data changed (SETUP 0xAAAA.. -> ACCESS 0xBBBB..)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(349) @ 15560000: uvm_test_top.env.agt.sqr@@s7 [SEQ] T1-7 : dir changed (SETUP WR -> ACCESS RD)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(370) @ 16200000: uvm_test_top.env.agt.sqr@@s8 [SEQ] T2-1 : SETUP only (no PENABLE) -> must NOT write
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(375) @ 16520000: uvm_test_top.env.agt.sqr@@s8 [SEQ] T2-2 : PSEL=0 with PENABLE=1 -> must NOT write
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(380) @ 16820000: uvm_test_top.env.agt.sqr@@s8 [SEQ] T2-3 : reads must not modify registers
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(407) @ 17420000: uvm_test_top.env.agt.sqr@@s9 [SEQ] T3 : address errors
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(412) @ 17820000: uvm_test_top.env.agt.sqr@@s9 [SEQ] T3-1 : upper address bits
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 17820000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x20003100  ([11:0]=0x100)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 18100000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x20003104  ([11:0]=0x104)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(416) @ 18380000: uvm_test_top.env.agt.sqr@@s9 [SEQ] T3-2 : unaligned addresses
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 18380000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x20003001  (unaligned)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 18660000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x20003003  (unaligned)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 18940000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x20003005  (unaligned)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 19220000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x2000300f  (unaligned)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 19500000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x20003013  (unaligned)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(423) @ 19780000: uvm_test_top.env.agt.sqr@@s9 [SEQ] T3-3 : out of range
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 19780000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x20003014  (out of range)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 20060000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x20003020  (out of range)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 20340000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x200030fc  (out of range)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(400) @ 20620000: uvm_test_top.env.agt.sqr@@s9 [SEQ]   bad-address write 0x20003ffc  (out of range)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(440) @ 20900000: uvm_test_top.env.agt.sqr@@s10 [SEQ] T4-0 : set switch 0->1->2->3
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(450) @ 21960000: uvm_test_top.env.agt.sqr@@s10 [SEQ]   set 0 checked
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(450) @ 22820000: uvm_test_top.env.agt.sqr@@s10 [SEQ]   set 1 checked
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(450) @ 23680000: uvm_test_top.env.agt.sqr@@s10 [SEQ]   set 2 checked
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(450) @ 24540000: uvm_test_top.env.agt.sqr@@s10 [SEQ]   set 3 checked
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(453) @ 24540000: uvm_test_top.env.agt.sqr@@s10 [SEQ] T4-1 : set switch must not affect storage
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(456) @ 24740000: uvm_test_top.env.agt.sqr@@s10 [SEQ] T4-2 : full cycle 0->1->2->3->0, back to first
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(461) @ 25800000: uvm_test_top.env.agt.sqr@@s10 [SEQ] T4-3 : same set selected twice (low priority)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(491) @ 27580000: uvm_test_top.env.agt.sqr@@s11 [SEQ] T4-4 : set switch mid-scan (observe tearing)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(500) @ 29380000: uvm_test_top.env.agt.sqr@@s11 [SEQ]   switch set 0->1 at ds_sel=0
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(500) @ 31240000: uvm_test_top.env.agt.sqr@@s11 [SEQ]   switch set 0->1 at ds_sel=1
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(500) @ 32970000: uvm_test_top.env.agt.sqr@@s11 [SEQ]   switch set 0->1 at ds_sel=2
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(500) @ 34700000: uvm_test_top.env.agt.sqr@@s11 [SEQ]   switch set 0->1 at ds_sel=3
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(525) @ 36030000: uvm_test_top.env.agt.sqr@@s12 [SEQ] T5 : ASCII 0x00-0xFF exhaustive (64 x 4 bytes)
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(532) @ 65510000: uvm_test_top.env.agt.sqr@@s12 [SEQ] T5 : exhaustive done
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(555) @ 65510000: uvm_test_top.env.agt.sqr@@s13 [SEQ] T6 : dp_pos 16 x blink_en 2 exhaustive
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(566) @ 112270000: uvm_test_top.env.agt.sqr@@s13 [SEQ] T6-A : disp_off=1 + blink_en=1 -> off wins
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(570) @ 114330000: uvm_test_top.env.agt.sqr@@s13 [SEQ] T6-C : dp pattern must not depend on set
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(594) @ 118270000: uvm_test_top.env.agt.sqr@@s14 [SEQ] T7-0 : all dp on -> off
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(603) @ 120270000: uvm_test_top.env.agt.sqr@@s14 [SEQ] T7-1 : switch set while off -> new set on resume
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(609) @ 121990000: uvm_test_top.env.agt.sqr@@s14 [SEQ] T7-2 : write ODR while off -> new value on resume
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(617) @ 123950000: uvm_test_top.env.agt.sqr@@s14 [SEQ] T7-3 : change dp_pos while off -> dp stays 1
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(641) @ 125730000: uvm_test_top.env.agt.sqr@@s15 [SEQ] T8 : measure ds_sel period
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(663) @ 127440000: uvm_test_top.env.agt.sqr@@s15 [SEQ] T8 : 12 ds_sel transitions observed, interval 10 clocks OK
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_seq_lib.sv(711) @ 127440000: uvm_test_top.env.agt.sqr@@s16 [SEQ] T9 : constrained random
+UVM_INFO /proj/xbuilds/SWIP/2020.2_0711_1805/installs/lin64/Vivado/2020.2/data/system_verilog/uvm_1.2/xlnx_uvm_package.sv(19968) @ 135160000: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+UVM_INFO ../../../../20261223_rv32i_apb_project.srcs/sim_1/new/fnd_scoreboard.sv(163) @ 135160000: uvm_test_top.env.sb [SB] 
+  ===== SCOREBOARD SUMMARY =====
+  writes      : 396
+  read  OK    : 331   ERR : 0
+  output OK   : 12698   ERR : 0
+
+UVM_INFO /proj/xbuilds/SWIP/2020.2_0711_1805/installs/lin64/Vivado/2020.2/data/system_verilog/uvm_1.2/xlnx_uvm_package.sv(13673) @ 135160000: reporter [UVM/REPORT/SERVER] [UVM/RELNOTES]     1
+[UVM/COMP/NAMECHECK]     1
+[TEST_DONE]     1
+[SEQ]    64
+[SB]     7
+[RNTST]     1
+[NO_DPI_TSTNAME]     1
+** Report counts by id
+UVM_FATAL :    0
+UVM_ERROR :    0
+UVM_WARNING :    0
+UVM_INFO :   76
+** Report counts by severity
+
+--- UVM Report Summary ---
+
+
+$finish called at time : 135160 ns : File "C:/Xilinx/Vivado/2020.2/data/system_verilog/uvm_1.2/xlnx_uvm_package.sv" Line 18699
