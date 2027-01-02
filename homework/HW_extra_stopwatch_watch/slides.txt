@@ -3,7 +3,7 @@ STOP WATCH · WATCH
 01
 Verilog 기반 스톱워치·시계 통합 설계
 MINI PROJECT
-10조  팀원 [ 고근영 · 서도현 ]
+10조  팀원 [ 고근영 · 팀원 A ]
 
 --- slide 2 ---
 프로젝트 개요

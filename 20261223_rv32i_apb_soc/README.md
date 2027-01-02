@@ -14,10 +14,10 @@
 
 | 팀원 | 담당 | 내용 |
 |---|---|---|
-| 김성은 | CPU · APB | 멀티사이클 CPU 검증, APB 프로토콜 |
-| 이종혁 | GPIO | 양방향 GPIO 설계 · 검증, `rv32i_top` 통합 |
+| 팀원 A | CPU · APB | 멀티사이클 CPU 검증, APB 프로토콜 |
+| 팀원 B | GPIO | 양방향 GPIO 설계 · 검증, `rv32i_top` 통합 |
 | **고근영** | **FND** | **FND Controller 설계, 4-Digit 표시 제어 · 검증, 통합 후 타이밍 수렴(IR 추가)** |
-| 박건대 | UART · FIFO | UART TX/RX, TX/RX FIFO 설계 · 검증 |
+| 팀원 C | UART · FIFO | UART TX/RX, TX/RX FIFO 설계 · 검증 |
 
 이 레포 주인이 설계한 것은 **`rtl/fnd_controller.sv`** 와 **`tb/` 의 FND UVM 검증 환경**,
 그리고 **통합 후 setup 슬랙 위반을 해결한 명령어 레지스터(IR) 추가**입니다.

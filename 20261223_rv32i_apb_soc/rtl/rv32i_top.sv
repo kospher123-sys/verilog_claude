@@ -5,15 +5,15 @@
 //  PSELx[0] : RAM   0x1000_0000   apb_data_mem
 //  PSELx[1] : GPO   0x2000_0000   apb_gpo
 //  PSELx[2] : GPI   0x2000_1000   apb_gpi
-//  PSELx[3] : GPIO  0x2000_2000   apb_gpio        (이종혁)
+//  PSELx[3] : GPIO  0x2000_2000   apb_gpio        (팀원 B)
 //  PSELx[4] : FND   0x2000_3000   fnd_controller  (고근영)
-//  PSELx[5] : UART  0x2000_4000   apb_uart        (박건대)
+//  PSELx[5] : UART  0x2000_4000   apb_uart        (팀원 C)
 //
 //  9조 팀 프로젝트 (2026-12-29 발표) — 역할 분담
-//    김성은  CPU · APB    멀티사이클 CPU 검증, APB 프로토콜
-//    이종혁  GPIO         양방향 GPIO 설계 · 검증, rv32i_top 통합
+//    팀원 A  CPU · APB    멀티사이클 CPU 검증, APB 프로토콜
+//    팀원 B  GPIO         양방향 GPIO 설계 · 검증, rv32i_top 통합
 //    고근영  FND          FND Controller 설계, 4-Digit 표시 제어 · 검증
-//    박건대  UART · FIFO  UART TX/RX, TX/RX FIFO 설계 · 검증
+//    팀원 C  UART · FIFO  UART TX/RX, TX/RX FIFO 설계 · 검증
 //
 //  CPU 는 팀 IR_PC 수정본 (명령어 레지스터 + PC 갱신 EXECUTE)
 // ============================================================
