@@ -241,7 +241,14 @@ T8   : 12 ds_sel transitions observed, interval 10 clocks OK
 
 ## 보드 동작
 
-[`docs/board/`](docs/board/) — 영상 3개 (2026-12-28)
+스위치로 모드를 바꿉니다. 셋 다 같은 비트스트림입니다. (2026-12-28)
+
+| Mode 1 — GPIO LED | Mode 2 — FND 카운터 | Mode 3 — UART 루프백 |
+|---|---|---|
+| ![GPIO LED](docs/board/mode1_gpio_led.gif) | ![FND 카운터](docs/board/mode2_fnd_counter.gif) | ![UART 루프백](docs/board/mode3_uart_loopback.gif) |
+| 스위치 입력 실시간 반영 | 10000 카운터 · 리셋 · 부팅 LED 와 FND 초기화 | 4바이트 일괄 · 1글자씩 · 미등록 문자 소등 |
+
+원본 영상(mp4)도 [`docs/board/`](docs/board/) 에 있습니다.
 
 ## 펌웨어
 
