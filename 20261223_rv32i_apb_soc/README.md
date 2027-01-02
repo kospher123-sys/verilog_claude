@@ -19,9 +19,9 @@
 | **고근영** | **FND** | **FND Controller 설계, 4-Digit 표시 제어 · 검증, 통합 후 타이밍 수렴(IR 추가)** |
 | 팀원 C | UART · FIFO | UART TX/RX, TX/RX FIFO 설계 · 검증 |
 
-이 레포 주인이 설계한 것은 **`rtl/fnd_controller.sv`** 와 **`tb/` 의 FND UVM 검증 환경**,
+제가 설계한 것은 **`rtl/fnd_controller.sv`** 와 **`tb/` 의 FND UVM 검증 환경**,
 그리고 **통합 후 setup 슬랙 위반을 해결한 명령어 레지스터(IR) 추가**입니다.
-나머지 RTL 은 팀원 설계이며, 통합 결과를 함께 보관하기 위해 담아 둡니다.
+나머지 RTL 은 팀원이 설계했고, 통합 결과를 함께 보관하려고 담아 뒀습니다.
 
 ## 메모리 맵
 
@@ -265,7 +265,7 @@ T8   : 12 ds_sel transitions observed, interval 10 clocks OK
 | 자료 | 장수 | 위치 |
 |---|---|---|
 | 9조 SOC APB 설계 및 검증 (팀 발표, 2026-12-29) | 53장 | [`docs/slides/`](docs/slides/) |
-| setup 슬랙 위반 트러블슈팅 (본인) | 4장 | [`docs/slides_timing/`](docs/slides_timing/) |
+| setup 슬랙 위반 트러블슈팅 (제가 작성) | 4장 | [`docs/slides_timing/`](docs/slides_timing/) |
 
 팀 발표자료에서 팀원 실명이 있던 1 · 3번 슬라이드는 **팀원 A/B/C 로 바꾼 뒤 변환**했습니다.
 

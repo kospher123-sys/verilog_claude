@@ -413,7 +413,7 @@ assign RD1 = (RA1 == 0) ? 32'd0 : register_file[RA1];
 SRAM 셀에 리셋 배선을 넣으려면 셀 구조를 바꿔야 해서 면적이 몇 배가 된다.
 
 > **"대용량 저장소는 리셋하지 않는다" 는 FPGA 의 사정이 아니라 일반 원칙이다.**
-> 대신 **유효성을 관리하는 신호**를 리셋한다 — 본인 FIFO 가 이미 그 구조다
+> 대신 **유효성을 관리하는 신호**를 리셋한다 — 내 FIFO 가 이미 그 구조다
 > (`wptr`/`rptr`/`full`/`empty` 만 리셋, 데이터 배열은 안 함. `empty <= 1` 이 핵심).
 > RV32I 에서 x0 을 `RA==0 ? 0 :` 로 처리한 것도 **저장소를 만드는 대신 읽기를 가로챈** 같은 계열이다.
 
@@ -703,7 +703,7 @@ OP_BTYPE: imm_ext = {{20{instr[31]}}, instr[7], instr[30:25], instr[11:8], 1'b0}
 | `imm_extends` 의 `OP_JTYPE` | `OP_JTYPE ; begin` — 콜론이 아니라 세미콜론 |
 | `program_counter` 의 `U_PC_JAL_MUX` | `.sel (jalr)` 뒤에 쉼표 없음 |
 
-J-type immediate 에 본인이 남긴 주석:
+J-type immediate 에 내가 남긴 주석:
 
 ```systemverilog
 imm_ext = {{12{instr[31]}}, instr[31], instr[19:12], instr[20], instr[30:21], 1'b0};
