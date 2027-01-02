@@ -38,7 +38,7 @@
 
 ---
 
-# FND Controller (고근영)
+# FND Controller — 내 담당
 
 ## 구조
 
@@ -106,7 +106,7 @@ TB 에서는 `DIV = 10`, `SCANS = 4` 로 **시간을 압축**합니다.
 
 ---
 
-# FND UVM 검증 환경 (고근영)
+# FND UVM 검증 환경 — 내 담당
 
 팀 프로젝트 발표 이후, 같은 `fnd_controller` 를 대상으로 작성 중인 UVM 환경입니다.
 
@@ -147,7 +147,7 @@ FND 는 출력이 계속 돌고 있으므로, 표시 세트를 바꾸는 순간 
 
 ---
 
-# 타이밍 수렴 — setup 슬랙 위반 (고근영)
+# 타이밍 수렴 — setup 슬랙 위반 (내 담당)
 
 통합 후 구현에서 **100 MHz(10 ns) 제약에 WNS −0.005 ns**, 끝점 하나가 위반했습니다.
 
@@ -176,11 +176,14 @@ PC 가 바뀌면 명령어부터 뒤쪽 전부가 다시 계산됩니다.
 | WNS | −0.005 ns (위반 1건) | **+0.121 ns (위반 0건)** | `timing_summary_routed.rpt` |
 | Slice LUT · FF (합성) | 11,796 · 2,701 | 11,800 · 2,703 (**+4 · +2**) | `utilization_synth.rpt` |
 | Slice LUT · FF (구현) | 11,739 · 2,738 | 11,732 · 2,742 (**−7 · +4**) | `utilization_placed.rpt` |
-| route 비중 | 74 % | 59 % | 발표자료 |
+| Data path delay | 9.779 ns | 9.862 ns | 발표자료 p.57 |
+| └ logic · route | 2.508 (25.6 %) · 7.271 (74.4 %) | 4.033 (40.9 %) · **5.829 (59.1 %)** | 〃 |
+| Logic levels | 11 (LUT 8, MUXF7/F8 2) | 20 (**CARRY4 12**, LUT 8) | 〃 |
+| 경로 시작 → 끝 | PC → 레지스터 파일 쓰기 | IR → PC | 〃 |
 
 리포트 원본: [`docs/timing/before/`](docs/timing/before/) · [`docs/timing/after/`](docs/timing/after/)
 
-> 발표자료의 "LUT +4, FF +2" 는 **합성 기준**입니다. 구현 기준으로는 LUT 가 오히려 7 줄었습니다.
+> 자원 수치는 **합성 기준**입니다(발표자료도 `(synth)` 로 표기). 구현 기준으로는 LUT 가 오히려 7 줄었습니다.
 > 어느 쪽이든 결론은 같습니다 — **자원을 늘려서 얻은 슬랙이 아닙니다.**
 
 - 자원이 거의 안 늘었는데 슬랙이 좋아짐 → **경로 구조가 바뀐 것**
@@ -264,8 +267,13 @@ T8   : 12 ds_sel transitions observed, interval 10 clocks OK
 
 | 자료 | 장수 | 위치 |
 |---|---|---|
-| 9조 SOC APB 설계 및 검증 (팀 발표, 2026-12-29) | 53장 | [`docs/slides/`](docs/slides/) |
-| setup 슬랙 위반 트러블슈팅 (제가 작성) | 4장 | [`docs/slides_timing/`](docs/slides_timing/) |
+| 9조 SOC APB 설계 및 검증 (팀 발표, 2026-12-29) | 58장 | [`docs/slides/`](docs/slides/) |
+
+발표 후 보강한 판(2027-01-02)입니다. 53장에서 58장이 됐습니다.
+
+- **FND 2장 추가** — `FND 동작 원리`(ODR 은 무엇을 보일지 / DDR 은 어떻게 보일지), `FND : CPU 연결`
+- **FND 검증 2장 재구성** — 검증 항목 5개 표와 시뮬레이션 조건, C 펌웨어 구현(DDR 비트 매크로 · 스캔 주기 지연)
+- **트러블슈팅 4장 통합**(p.54~57) — 따로 두던 `docs/slides_timing/` 과 같은 내용이라 합쳤습니다
 
 팀 발표자료에서 팀원 실명이 있던 1 · 3번 슬라이드는 **팀원 A/B/C 로 바꾼 뒤 변환**했습니다.
 
