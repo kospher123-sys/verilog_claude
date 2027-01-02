@@ -1,7 +1,7 @@
 # Verilog / SystemVerilog 설계 · 검증 포트폴리오
 
 FPGA(Basys-3) RTL 설계와 SystemVerilog 테스트벤치 작성 기록입니다.
-2026-09 시작, 진행 중 · 실습 폴더 35개 · 제출 과제 19건 · Vivado xsim / VCS · Verdi
+2026-09 시작, 진행 중 · 실습 폴더 35개 · 제출 과제 18건 · Vivado xsim / VCS · Verdi
 
 ---
 
@@ -80,6 +80,11 @@ generator / driver / monitor / scoreboard 구조의 TB 를 **백지에서 다시
 ---
 
 ## 전체 인덱스
+
+<!-- 이 표는 손으로 관리합니다. tools/gen_docs.py 는 템플릿의 INDEX 치환 표식을 찾아
+     표를 다시 만드는데, 자동 생성본은 날짜 범위(~09)와 상태 강조를 표현하지 못하고
+     최근 폴더 5개가 meta.py 에 없어 누락됩니다. 그래서 템플릿에서 표식을 뺐고,
+     생성기는 README 를 건드리지 않습니다. 표를 고칠 때는 README 와 템플릿을 함께 고치세요. -->
 
 | 날짜 | 폴더 | 주제 | 언어 | 출처 | 상태 | 비고 |
 |---|---|---|---|---|---|---|
